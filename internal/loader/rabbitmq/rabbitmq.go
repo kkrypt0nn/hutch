@@ -1,0 +1,44 @@
+package rabbitmq
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/dustin/go-humanize"
+	"github.com/kkrypt0nn/hutch/internal/helpers"
+	rabbithole "github.com/michaelklishin/rabbit-hole/v3"
+)
+
+type Loader struct {
+	client *rabbithole.Client
+}
+
+func New(url, username, password string) (*Loader, error) {
+	client, err := rabbithole.NewClient(url, username, password)
+	if err != nil {
+		return nil, err
+	}
+	return &Loader{client: client}, nil
+}
+
+func (l *Loader) LoadNodes(ctx context.Context) ([][]string, error) {
+	nodes, err := l.client.ListNodes()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(nodes))
+	for _, node := range nodes {
+		rows = append(rows, []string{
+			node.Name,
+			fmt.Sprint(node.FdUsed),
+			fmt.Sprint(node.ProcUsed),
+			fmt.Sprint(humanize.IBytes(uint64(node.MemUsed))),
+			fmt.Sprint(humanize.IBytes(uint64(node.DiskFree))),
+			fmt.Sprint(helpers.FormatUptime(node.Uptime)),
+			fmt.Sprint(node.Processors),
+		})
+	}
+
+	return rows, nil
+}
