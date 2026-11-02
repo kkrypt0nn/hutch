@@ -1,6 +1,8 @@
-package ui
+package components
 
 import (
+	"fmt"
+
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
 )
@@ -15,17 +17,25 @@ type Panel struct {
 	x, y, w, h int
 }
 
-func newPanel(title string, columns []Column) *Panel {
+func NewPanel(title string, columns []Column) *Panel {
 	return &Panel{
 		title:   title,
 		columns: columns,
 	}
 }
 
-func (p *Panel) SetRows(rows [][]string) {
+func (p *Panel) SetRows(rows [][]string) error {
+	for i, row := range rows {
+		if len(row) != len(p.columns) {
+			return fmt.Errorf("panel %s: row %d has %d values, expected %d", p.title, i, len(row), len(p.columns))
+		}
+	}
+
 	p.rows = rows
 	p.selected = min(p.selected, max(0, len(rows)-1))
 	p.offset = min(p.offset, max(0, len(rows)-1))
+
+	return nil
 }
 
 func (p *Panel) SetBounds(x, y, w, h int) {
@@ -34,6 +44,10 @@ func (p *Panel) SetBounds(x, y, w, h int) {
 
 func (p *Panel) Selected() int {
 	return p.selected
+}
+
+func (p *Panel) SelectedRow() []string {
+	return p.rows[p.selected]
 }
 
 func (p *Panel) Move(delta int) bool {
@@ -69,7 +83,7 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 	screen.SetContent(p.x, p.y+p.h-1, '└', nil, borderStyle)
 	screen.SetContent(p.x+p.w-1, p.y+p.h-1, '┘', nil, borderStyle)
 
-	drawText(screen, p.x+2, p.y, " "+p.title+" ", titleStyle)
+	DrawText(screen, p.x+2, p.y, " "+p.title+" ", titleStyle)
 
 	innerX := p.x + 1
 	innerWidth := p.w - 2
@@ -93,7 +107,7 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 	}
 
 	if len(p.rows) == 0 {
-		drawText(screen, innerX+1, p.y+2, "No resources found", textStyle)
+		DrawText(screen, innerX+1, p.y+2, "No resources found", textStyle)
 		return
 	}
 

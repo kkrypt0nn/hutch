@@ -1,4 +1,4 @@
-package ui
+package components
 
 import (
 	"strings"
@@ -7,7 +7,7 @@ import (
 	"github.com/gdamore/tcell/v3"
 )
 
-func drawText(screen tcell.Screen, x, y int, text string, style tcell.Style) {
+func DrawText(screen tcell.Screen, x, y int, text string, style tcell.Style) {
 	width, height := screen.Size()
 	if y < 0 || y >= height {
 		return

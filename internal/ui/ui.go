@@ -8,33 +8,32 @@ import (
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
 	"github.com/kkrypt0nn/hutch/internal/loader"
+	"github.com/kkrypt0nn/hutch/internal/ui/components"
+	"github.com/kkrypt0nn/hutch/internal/ui/views"
 )
 
 type UI struct {
-	ctx      context.Context
-	cancel   context.CancelFunc
-	screen   tcell.Screen
-	loader   loader.Loader
-	panel    *Panel
-	message  string
-	resource string
+	ctx         context.Context
+	cancel      context.CancelFunc
+	screen      tcell.Screen
+	loader      loader.Loader
+	currentView views.View
+	message     string
 }
 
 type loadResult struct {
-	resource string
-	rows     [][]string
-	err      error
+	view    views.View
+	message string
+	err     error
 }
 
 func NewUI(loader loader.Loader) *UI {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &UI{
-		ctx:      ctx,
-		cancel:   cancel,
-		loader:   loader,
-		resource: "nodes",
-		panel:    newPanel("nodes", getColumns()),
-		message:  "",
+		ctx:         ctx,
+		cancel:      cancel,
+		loader:      loader,
+		currentView: views.NewNodes(),
 	}
 }
 
@@ -54,7 +53,7 @@ func (ui *UI) Run() error {
 	ui.screen = screen
 	defer screen.Fini()
 
-	ui.loadResource("nodes")
+	ui.loadView()
 	ui.draw()
 
 	for {
@@ -80,12 +79,11 @@ func (ui *UI) Run() error {
 
 				switch ev.Key() {
 				case tcell.KeyUp:
-					ui.panel.Move(-1)
+					ui.currentView.Panel().Move(-1)
 				case tcell.KeyDown:
-					ui.panel.Move(1)
+					ui.currentView.Panel().Move(1)
 				case tcell.KeyEnter:
-					selected := ui.panel.Selected()
-					ui.message = ui.panel.rows[selected][0]
+					ui.message = ui.currentView.Panel().SelectedRow()[0]
 				}
 			}
 
@@ -94,23 +92,18 @@ func (ui *UI) Run() error {
 	}
 }
 
-func (ui *UI) loadResource(name string) {
-	ui.resource = name
-	ui.panel.title = strings.ToLower(name)
-	ui.panel.columns = getColumns()
-	ui.panel.SetRows(nil)
-	ui.message = fmt.Sprintf("Loading %s...", name)
+func (ui *UI) loadView() {
+	ui.message = fmt.Sprintf("Loading %s...", ui.currentView.Title())
+	view := ui.currentView
 
 	go func() {
-		// for now just nodes, will obviously add others later
-		rows, err := ui.loader.LoadNodes(ui.ctx)
+		err := view.Load(ui.ctx, ui.loader)
 		select {
 		case <-ui.ctx.Done():
 			return
 		case ui.screen.EventQ() <- tcell.NewEventInterrupt(loadResult{
-			resource: name,
-			rows:     rows,
-			err:      err,
+			view: view,
+			err:  err,
 		}):
 		}
 	}()
@@ -122,22 +115,21 @@ func (ui *UI) handleLoadResult(result loadResult) {
 		return
 	}
 
-	ui.panel.SetRows(result.rows)
 	ui.message = ""
 }
 
 func (ui *UI) draw() {
 	ui.screen.Clear()
 	ui.layout()
-	ui.panel.Draw(ui.screen, true)
+	width, height := ui.screen.Size()
+	ui.currentView.Draw(ui.screen, 0, 0, width, height)
 	ui.drawStatusBar()
 	ui.screen.Show()
 }
 
 func (ui *UI) layout() {
 	width, height := ui.screen.Size()
-	panelHeight := max(2, height-1)
-	ui.panel.SetBounds(0, 0, width, panelHeight)
+	ui.currentView.SetBounds(0, 0, width, max(2, height-1))
 }
 
 func (ui *UI) drawStatusBar() {
@@ -147,6 +139,6 @@ func (ui *UI) drawStatusBar() {
 	}
 
 	style := tcell.StyleDefault.Foreground(color.DarkCyan).Bold(true)
-	drawText(ui.screen, 0, height-1, strings.Repeat(" ", width), tcell.StyleDefault)
-	drawText(ui.screen, 1, height-1, ui.message, style)
+	components.DrawText(ui.screen, 0, height-1, strings.Repeat(" ", width), tcell.StyleDefault)
+	components.DrawText(ui.screen, 1, height-1, ui.message, style)
 }
