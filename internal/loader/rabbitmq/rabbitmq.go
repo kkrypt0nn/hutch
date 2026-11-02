@@ -31,8 +31,9 @@ func (l *Loader) LoadNodes(ctx context.Context) ([][]string, error) {
 	for _, node := range nodes {
 		rows = append(rows, []string{
 			node.Name,
-			fmt.Sprint(node.FdUsed),
-			fmt.Sprint(node.ProcUsed),
+			fmt.Sprintf("%d / %d", node.FdUsed, node.FdTotal),
+			fmt.Sprintf("%d / %d", node.ProcUsed, node.ProcTotal),
+			fmt.Sprintf("%d / %d", node.ProcUsed, node.ProcTotal),
 			fmt.Sprint(humanize.IBytes(uint64(node.MemUsed))),
 			fmt.Sprint(humanize.IBytes(uint64(node.DiskFree))),
 			fmt.Sprint(helpers.FormatUptime(node.Uptime)),
