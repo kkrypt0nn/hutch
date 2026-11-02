@@ -76,16 +76,14 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 	if innerWidth <= 0 {
 		return
 	}
+	widths := p.columnWidths(innerWidth)
 
 	if p.h >= 3 {
 		x := innerX
 		for i, col := range p.columns {
-			width := p.columnWidth(i, innerWidth)
+			width := widths[i]
 			drawClipped(screen, x+1, p.y+1, col.Name, width-2, titleStyle)
 			x += width
-			if x >= innerX+innerWidth {
-				break
-			}
 		}
 	}
 
@@ -127,7 +125,8 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 
 		x := innerX
 		for colIndex := range p.columns {
-			width := p.columnWidth(colIndex, innerWidth)
+			width := widths[colIndex]
+
 			value := ""
 			if colIndex < len(p.rows[rowIndex]) {
 				value = p.rows[rowIndex][colIndex]
@@ -135,20 +134,29 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 
 			drawClipped(screen, x+1, y, value, width-2, rowStyle)
 			x += width
-
-			if x >= innerX+innerWidth {
-				break
-			}
 		}
 	}
 }
 
-func (p *Panel) columnWidth(index, available int) int {
-	width := p.columns[index].Width
-	if width < 1 {
-		width = 10
+func (p *Panel) columnWidths(available int) []int {
+	widths := make([]int, len(p.columns))
+	totalWidth := 0
+
+	for i, col := range p.columns {
+		maxWidth := len([]rune(col.Name))
+		for _, row := range p.rows {
+			maxWidth = max(maxWidth, len([]rune(row[i])))
+		}
+
+		widths[i] = max(1, maxWidth)
+		totalWidth += widths[i]
 	}
 
-	remaining := len(p.columns) - index - 1
-	return min(width, max(1, available-remaining))
+	remaining := available
+	for i := range widths {
+		widths[i] = max(1, widths[i]*available/totalWidth)
+		remaining -= widths[i]
+	}
+
+	return widths
 }
