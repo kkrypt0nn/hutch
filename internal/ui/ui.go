@@ -84,6 +84,15 @@ func (ui *UI) Run() error {
 					ui.currentView.Panel().Move(1)
 				case tcell.KeyEnter:
 					ui.message = ui.currentView.Panel().SelectedRow()[0]
+				case tcell.KeyRune:
+					switch ev.Str() {
+					case "1":
+						ui.currentView = views.NewNodes()
+						ui.loadView()
+					case "2":
+						ui.currentView = views.NewConnections()
+						ui.loadView()
+					}
 				}
 			}
 

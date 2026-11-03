@@ -1,0 +1,4 @@
+# Testing with Pika library
+__pycache__
+.venv/
+client.py

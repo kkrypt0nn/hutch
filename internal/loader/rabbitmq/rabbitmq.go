@@ -3,6 +3,7 @@ package rabbitmq
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	"github.com/dustin/go-humanize"
 	"github.com/kkrypt0nn/hutch/internal/helpers"
@@ -37,6 +38,28 @@ func (l *Loader) LoadNodes(ctx context.Context) ([][]string, error) {
 			fmt.Sprint(humanize.IBytes(uint64(node.DiskFree))),
 			fmt.Sprint(helpers.FormatUptime(node.Uptime)),
 			fmt.Sprint(node.Processors),
+		})
+	}
+
+	return rows, nil
+}
+
+func (l *Loader) LoadConnections(ctx context.Context) ([][]string, error) {
+	// TODO: Use PagedListConnectionsWithParameters
+	connections, err := l.client.ListConnections()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(connections))
+	for _, connection := range connections {
+		rows = append(rows, []string{
+			connection.Host,
+			connection.User,
+			connection.State,
+			strconv.FormatBool(connection.UsesTLS),
+			connection.Protocol,
+			strconv.Itoa(connection.Channels),
 		})
 	}
 

@@ -65,7 +65,7 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 	if active {
 		borderStyle = tcell.StyleDefault.Foreground(color.Orange)
 	}
-	titleStyle := tcell.StyleDefault.Foreground(color.Orange).Bold(true)
+	titleStyle := tcell.StyleDefault.Foreground(color.White).Bold(true)
 	selectedStyle := tcell.StyleDefault.Foreground(color.Black).Background(color.Orange)
 	textStyle := tcell.StyleDefault.Foreground(color.White)
 
@@ -83,7 +83,7 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 	screen.SetContent(p.x, p.y+p.h-1, '└', nil, borderStyle)
 	screen.SetContent(p.x+p.w-1, p.y+p.h-1, '┘', nil, borderStyle)
 
-	DrawText(screen, p.x+2, p.y, " "+p.title+" ", titleStyle)
+	DrawText(screen, p.x+2, p.y, fmt.Sprintf(" %s (%d) ", p.title, len(p.rows)), titleStyle)
 
 	innerX := p.x + 1
 	innerWidth := p.w - 2
