@@ -34,3 +34,11 @@ func FormatUptime(ms uint64) string {
 
 	return strings.Join(parts, " ")
 }
+
+func MsSince(t string) (uint64, error) {
+	parsed, err := time.Parse(time.RFC3339Nano, t)
+	if err != nil {
+		return 0, err
+	}
+	return uint64(time.Since(parsed).Milliseconds()), nil
+}

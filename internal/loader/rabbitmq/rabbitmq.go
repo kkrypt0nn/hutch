@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/dustin/go-humanize"
 	"github.com/kkrypt0nn/hutch/internal/helpers"
@@ -60,6 +61,88 @@ func (l *Loader) LoadConnections(ctx context.Context) ([][]string, error) {
 			strconv.FormatBool(connection.UsesTLS),
 			connection.Protocol,
 			strconv.Itoa(connection.Channels),
+		})
+	}
+
+	return rows, nil
+}
+
+func (l *Loader) LoadChannels(ctx context.Context) ([][]string, error) {
+	channels, err := l.client.ListChannels()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(channels))
+	for _, channel := range channels {
+		mode := ""
+		if channel.UsesPublisherConfirms {
+			mode = "confirm"
+		} else if channel.Transactional {
+			mode = "transactional"
+		}
+
+		state := "running"
+		if channel.IdleSince != "" {
+			msSince, err := helpers.MsSince(channel.IdleSince)
+			if err != nil {
+				state = "idle"
+			} else {
+				state = fmt.Sprintf("idle (%s)", helpers.FormatUptime(msSince))
+			}
+		}
+
+		rows = append(rows, []string{
+			fmt.Sprintf("%s:%d", channel.ConnectionDetails.PeerHost, channel.ConnectionDetails.PeerPort),
+			channel.User,
+			mode,
+			state,
+			strconv.Itoa(channel.UnconfirmedMessageCount),
+			strconv.Itoa(channel.PrefetchCount),
+			strconv.Itoa(channel.UnacknowledgedMessageCount),
+		})
+	}
+
+	return rows, nil
+}
+
+func (l *Loader) LoadExchanges(ctx context.Context) ([][]string, error) {
+	exchanges, err := l.client.ListExchanges()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(exchanges))
+	for _, exchange := range exchanges {
+		name := exchange.Name
+		if name == "" {
+			name = "(AMQP default)"
+		}
+
+		features := []string{}
+		if exchange.Durable {
+			features = append(features, "D")
+		}
+		if exchange.Internal {
+			features = append(features, "I")
+		}
+
+		messageRateIn := ""
+		if exchange.MessageStats != nil && exchange.MessageStats.PublishInDetails != nil {
+			messageRateIn = strconv.FormatFloat(float64(exchange.MessageStats.PublishInDetails.Rate), 'f', 2, 32) + "/s"
+		}
+		messageRateOut := ""
+		if exchange.MessageStats != nil && exchange.MessageStats.PublishOutDetails != nil {
+			messageRateOut = strconv.FormatFloat(float64(exchange.MessageStats.PublishOutDetails.Rate), 'f', 2, 32) + "/s"
+		}
+
+		rows = append(rows, []string{
+			exchange.Vhost,
+			name,
+			exchange.Type,
+			strings.Join(features, " / "),
+			messageRateIn,
+			messageRateOut,
 		})
 	}
 

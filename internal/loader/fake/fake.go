@@ -24,3 +24,23 @@ func (FakeLoader) LoadConnections(ctx context.Context) ([][]string, error) {
 		{"192.168.215.1:43822", "admin", "idle", "true", "AMQP 0-9-1", "1"},
 	}, nil
 }
+
+func (FakeLoader) LoadChannels(ctx context.Context) ([][]string, error) {
+	return [][]string{
+		{"192.168.215.1:39108", "admin", "confirm", "idle (1m)", "0", "0", "0"},
+		{"192.168.215.1:43822", "admin", "", "running", "3", "5", "0"},
+	}, nil
+}
+
+func (FakeLoader) LoadExchanges(ctx context.Context) ([][]string, error) {
+	return [][]string{
+		{"/", "(AMQP default)", "direct", "D", "0.00/s", "0.00/s"},
+		{"/", "amq.direct", "direct", "D", "", ""},
+		{"/", "amq.fanout", "fanout", "D", "", ""},
+		{"/", "amq.headers", "headers", "D", "", ""},
+		{"/", "amq.match", "headers", "D", "", ""},
+		{"/", "amq.rabbitmq.log", "topic", "D / I", "", ""},
+		{"/", "amq.rabbitmq.trace", "topic", "D / I", "", ""},
+		{"/", "amq.topic", "topic", "D", "", ""},
+	}, nil
+}

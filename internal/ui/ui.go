@@ -123,8 +123,14 @@ func (ui *UI) handleCommandInput(ev *tcell.EventKey) {
 
 func (ui *UI) executeCommand() {
 	switch ui.command {
+	case "channels", "chan":
+		ui.currentView = views.NewChannels()
+		ui.loadView()
 	case "connections", "conn":
 		ui.currentView = views.NewConnections()
+		ui.loadView()
+	case "exchanges", "ex":
+		ui.currentView = views.NewExchanges()
 		ui.loadView()
 	case "nodes", "n":
 		ui.currentView = views.NewNodes()
