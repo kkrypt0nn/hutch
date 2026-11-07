@@ -51,6 +51,6 @@ func (v *Connections) SetBounds(x, y, w, h int) {
 	v.panel.SetBounds(x, y, w, h)
 }
 
-func (v *Connections) Draw(screen tcell.Screen, x, y, w, h int) {
+func (v *Connections) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }

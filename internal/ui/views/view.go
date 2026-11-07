@@ -13,5 +13,5 @@ type View interface {
 	Panel() *components.Panel
 	Load(ctx context.Context, loader loader.Loader) error
 	SetBounds(x, y, w, h int)
-	Draw(screen tcell.Screen, x, y, w, h int)
+	Draw(screen tcell.Screen)
 }

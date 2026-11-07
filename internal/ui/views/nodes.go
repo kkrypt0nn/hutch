@@ -52,6 +52,6 @@ func (v *Nodes) SetBounds(x, y, w, h int) {
 	v.panel.SetBounds(x, y, w, h)
 }
 
-func (v *Nodes) Draw(screen tcell.Screen, x, y, w, h int) {
+func (v *Nodes) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }

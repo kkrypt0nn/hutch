@@ -51,6 +51,6 @@ func (v *Exchanges) SetBounds(x, y, w, h int) {
 	v.panel.SetBounds(x, y, w, h)
 }
 
-func (v *Exchanges) Draw(screen tcell.Screen, x, y, w, h int) {
+func (v *Exchanges) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }

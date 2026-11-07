@@ -172,11 +172,10 @@ func (ui *UI) draw() {
 	ui.screen.Clear()
 	ui.layout()
 
-	width, height := ui.screen.Size()
 	if ui.inCommandMode {
 		ui.drawCommandRectangle()
 	}
-	ui.currentView.Draw(ui.screen, 0, 0, width, height)
+	ui.currentView.Draw(ui.screen)
 	ui.drawStatusBar()
 
 	ui.screen.Show()
