@@ -189,3 +189,41 @@ func (l *Loader) LoadQueues(ctx context.Context) ([][]string, error) {
 
 	return rows, nil
 }
+
+func (l *Loader) LoadUsers(ctx context.Context) ([][]string, error) {
+	users, err := l.client.ListUsers()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(users))
+	for _, user := range users {
+		permissions, err := l.client.ListPermissionsOf(user.Name)
+		if err != nil {
+			return nil, err
+		}
+
+		canAccessVhosts := make([]string, 0, len(permissions))
+		for _, permission := range permissions {
+			canAccessVhosts = append(canAccessVhosts, permission.Vhost)
+		}
+		canAccessVhostsString := strings.Join(canAccessVhosts, ",")
+		if len(canAccessVhosts) == 0 {
+			canAccessVhostsString = "No access"
+		}
+
+		hasPassword := "✓"
+		if !*user.HasPassword {
+			hasPassword = "𐄂"
+		}
+
+		rows = append(rows, []string{
+			user.Name,
+			strings.Join(user.Tags, ","),
+			canAccessVhostsString,
+			hasPassword,
+		})
+	}
+
+	return rows, nil
+}

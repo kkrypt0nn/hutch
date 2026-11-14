@@ -50,3 +50,10 @@ func (FakeLoader) LoadQueues(ctx context.Context) ([][]string, error) {
 		{"/", "test_queue", "classic", "D", "running", "88", "10", "98", "0.00/s", "", ""},
 	}, nil
 }
+
+func (FakeLoader) LoadUsers(ctx context.Context) ([][]string, error) {
+	return [][]string{
+		{"admin", "administrator", "/", "✓"},
+		{"guest", "", "/", "𐄂"},
+	}, nil
+}
