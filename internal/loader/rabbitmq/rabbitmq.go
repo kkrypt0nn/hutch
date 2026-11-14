@@ -227,3 +227,44 @@ func (l *Loader) LoadUsers(ctx context.Context) ([][]string, error) {
 
 	return rows, nil
 }
+
+func (l *Loader) LoadVhosts(ctx context.Context) ([][]string, error) {
+	vhosts, err := l.client.ListVhosts()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(vhosts))
+	for _, vhost := range vhosts {
+		permissions, err := l.client.ListPermissions()
+		if err != nil {
+			return nil, err
+		}
+		userInVhost := make([]string, 0, len(permissions))
+		for _, permission := range permissions {
+			if permission.Vhost == vhost.Name {
+				userInVhost = append(userInVhost, permission.User)
+			}
+		}
+
+		var clusterState string
+		for _, value := range vhost.ClusterState {
+			clusterState = value
+			break
+		}
+
+		rows = append(rows, []string{
+			vhost.Name,
+			strings.Join(userInVhost, ","),
+			clusterState,
+			strconv.Itoa(vhost.MessagesReady),
+			strconv.Itoa(vhost.MessagesUnacknowledged),
+			strconv.Itoa(vhost.Messages),
+			strconv.FormatFloat(float64(vhost.RecvOctDetails.Rate), 'f', 2, 32) + " B/s",
+			strconv.FormatFloat(float64(vhost.SendOctDetails.Rate), 'f', 2, 32) + " B/s",
+			strconv.FormatFloat(float64(vhost.MessagesDetails.Rate), 'f', 2, 32) + "/s",
+		})
+	}
+
+	return rows, nil
+}

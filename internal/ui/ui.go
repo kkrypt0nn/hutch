@@ -141,6 +141,9 @@ func (ui *UI) executeCommand() {
 	case "users", "u":
 		ui.currentView = views.NewUsers()
 		ui.loadView()
+	case "vhosts", "v":
+		ui.currentView = views.NewVhosts()
+		ui.loadView()
 	default:
 		ui.message = fmt.Sprintf("command '%s' not found", ui.command)
 	}

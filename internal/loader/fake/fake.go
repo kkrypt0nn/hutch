@@ -47,7 +47,7 @@ func (FakeLoader) LoadExchanges(ctx context.Context) ([][]string, error) {
 
 func (FakeLoader) LoadQueues(ctx context.Context) ([][]string, error) {
 	return [][]string{
-		{"/", "test_queue", "classic", "D", "running", "88", "10", "98", "0.00/s", "", ""},
+		{"/", "test_queue", "classic", "D", "running", "88", "10", "98", "0.00/s", "0.00/s", "0.00/s"},
 	}, nil
 }
 
@@ -55,5 +55,11 @@ func (FakeLoader) LoadUsers(ctx context.Context) ([][]string, error) {
 	return [][]string{
 		{"admin", "administrator", "/", "✓"},
 		{"guest", "", "/", "𐄂"},
+	}, nil
+}
+
+func (FakeLoader) LoadVhosts(ctx context.Context) ([][]string, error) {
+	return [][]string{
+		{"/", "admin", "running", "150", "0", "150", "0 B/s", "0 B/s", "0.00/s", "0.00/s"},
 	}, nil
 }

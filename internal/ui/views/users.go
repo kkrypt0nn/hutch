@@ -25,7 +25,7 @@ func NewUsers() *Users {
 }
 
 func (v *Users) Title() string {
-	return "nodes"
+	return "users"
 }
 
 func (v *Users) Panel() *components.Panel {
