@@ -148,3 +148,44 @@ func (l *Loader) LoadExchanges(ctx context.Context) ([][]string, error) {
 
 	return rows, nil
 }
+
+func (l *Loader) LoadQueues(ctx context.Context) ([][]string, error) {
+	// TODO: Use PagedListQueuesWithParameters
+	queues, err := l.client.ListQueues()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(queues))
+	for _, queue := range queues {
+		features := []string{}
+		if queue.Durable {
+			features = append(features, "D")
+		}
+
+		messageRateIn := ""
+		messageRateDeliver := ""
+		messageRateAck := ""
+		if queue.MessageStats != nil {
+			messageRateIn = strconv.FormatFloat(float64(queue.MessageStats.PublishDetails.Rate), 'f', 2, 32) + "/s"
+			messageRateDeliver = strconv.FormatFloat(float64(queue.MessageStats.DeliverGetDetails.Rate), 'f', 2, 32) + "/s"
+			messageRateAck = strconv.FormatFloat(float64(queue.MessageStats.AckDetails.Rate), 'f', 2, 32) + "/s"
+		}
+
+		rows = append(rows, []string{
+			queue.Vhost,
+			queue.Name,
+			queue.Type,
+			strings.Join(features, " / "),
+			queue.Status,
+			strconv.Itoa(queue.MessagesReady),
+			strconv.Itoa(queue.MessagesUnacknowledged),
+			strconv.Itoa(queue.Messages),
+			messageRateIn,
+			messageRateDeliver,
+			messageRateAck,
+		})
+	}
+
+	return rows, nil
+}

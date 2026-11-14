@@ -44,3 +44,9 @@ func (FakeLoader) LoadExchanges(ctx context.Context) ([][]string, error) {
 		{"/", "amq.topic", "topic", "D", "", ""},
 	}, nil
 }
+
+func (FakeLoader) LoadQueues(ctx context.Context) ([][]string, error) {
+	return [][]string{
+		{"/", "test_queue", "classic", "D", "running", "88", "10", "98", "0.00/s", "", ""},
+	}, nil
+}

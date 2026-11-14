@@ -7,4 +7,5 @@ type Loader interface {
 	LoadConnections(ctx context.Context) ([][]string, error)
 	LoadChannels(ctx context.Context) ([][]string, error)
 	LoadExchanges(ctx context.Context) ([][]string, error)
+	LoadQueues(ctx context.Context) ([][]string, error)
 }

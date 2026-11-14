@@ -135,6 +135,9 @@ func (ui *UI) executeCommand() {
 	case "nodes", "n":
 		ui.currentView = views.NewNodes()
 		ui.loadView()
+	case "queues", "q":
+		ui.currentView = views.NewQueues()
+		ui.loadView()
 	default:
 		ui.message = fmt.Sprintf("command '%s' not found", ui.command)
 	}
