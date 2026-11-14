@@ -31,9 +31,9 @@ func NewChannels() *Channels {
 	v.panel.SetCellStyle(func(row, col int, value string) tcell.Style {
 		if col == 3 {
 			switch {
-			case strings.HasPrefix(value, "running"):
+			case strings.Contains(value, "running"):
 				return tcell.StyleDefault.Foreground(color.Green)
-			case strings.HasPrefix(value, "idle"):
+			case strings.Contains(value, "idle"):
 				return tcell.StyleDefault.Foreground(color.Orange)
 			default:
 				return tcell.StyleDefault.Foreground(color.Red)

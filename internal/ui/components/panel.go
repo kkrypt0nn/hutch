@@ -156,8 +156,7 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 
 			cellStyle := rowStyle
 			if p.CellStyle != nil && !(active && rowIndex == p.selected) {
-				customStyle := p.CellStyle(rowIndex, colIndex, value)
-				cellStyle = rowStyle.Foreground(customStyle.GetForeground())
+				cellStyle = rowStyle.Foreground(p.CellStyle(rowIndex, colIndex, value).GetForeground())
 			}
 			drawClipped(screen, x+1, y, value, width-2, cellStyle)
 
