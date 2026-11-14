@@ -207,9 +207,9 @@ func (l *Loader) LoadUsers(ctx context.Context) ([][]string, error) {
 		for _, permission := range permissions {
 			canAccessVhosts = append(canAccessVhosts, permission.Vhost)
 		}
-		canAccessVhostsString := strings.Join(canAccessVhosts, ",")
-		if len(canAccessVhosts) == 0 {
-			canAccessVhostsString = "No access"
+		canAccessVhostsString := "No access"
+		if len(canAccessVhosts) > 0 {
+			canAccessVhostsString = strings.Join(canAccessVhosts, ",")
 		}
 
 		hasPassword := "✓"
