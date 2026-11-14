@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gdamore/tcell/v3"
+	"github.com/gdamore/tcell/v3/color"
 	"github.com/kkrypt0nn/hutch/internal/loader"
 	"github.com/kkrypt0nn/hutch/internal/ui/components"
 )
@@ -14,7 +15,7 @@ type Users struct {
 }
 
 func NewUsers() *Users {
-	return &Users{
+	v := &Users{
 		panel: components.NewPanel("users", []components.Column{
 			{Name: "name"},
 			{Name: "tags"},
@@ -22,6 +23,19 @@ func NewUsers() *Users {
 			{Name: "has password"},
 		}),
 	}
+
+	v.panel.SetCellStyle(func(row, col int, value string) tcell.Style {
+		if col == 3 {
+			if value == "✓" {
+				return tcell.StyleDefault.Foreground(color.Green)
+			} else if value == "𐄂" {
+				return tcell.StyleDefault.Foreground(color.Red)
+			}
+		}
+		return tcell.StyleDefault.Foreground(color.White)
+	})
+
+	return v
 }
 
 func (v *Users) Title() string {

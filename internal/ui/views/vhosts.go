@@ -2,8 +2,10 @@ package views
 
 import (
 	"context"
+	"strings"
 
 	"github.com/gdamore/tcell/v3"
+	"github.com/gdamore/tcell/v3/color"
 	"github.com/kkrypt0nn/hutch/internal/loader"
 	"github.com/kkrypt0nn/hutch/internal/ui/components"
 )
@@ -14,7 +16,7 @@ type Vhosts struct {
 }
 
 func NewVhosts() *Vhosts {
-	return &Vhosts{
+	v := &Vhosts{
 		panel: components.NewPanel("vhosts", []components.Column{
 			{Name: "name"},
 			{Name: "users"},
@@ -27,6 +29,22 @@ func NewVhosts() *Vhosts {
 			{Name: "publish"},
 		}),
 	}
+
+	v.panel.SetCellStyle(func(row, col int, value string) tcell.Style {
+		if col == 2 {
+			switch {
+			case strings.Contains(value, "running"):
+				return tcell.StyleDefault.Foreground(color.Green)
+			case strings.Contains(strings.ToLower(value), "idle"):
+				return tcell.StyleDefault.Foreground(color.Orange)
+			default:
+				return tcell.StyleDefault.Foreground(color.Red)
+			}
+		}
+		return tcell.StyleDefault.Foreground(color.White)
+	})
+
+	return v
 }
 
 func (v *Vhosts) Title() string {

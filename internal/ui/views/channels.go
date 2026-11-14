@@ -2,8 +2,10 @@ package views
 
 import (
 	"context"
+	"strings"
 
 	"github.com/gdamore/tcell/v3"
+	"github.com/gdamore/tcell/v3/color"
 	"github.com/kkrypt0nn/hutch/internal/loader"
 	"github.com/kkrypt0nn/hutch/internal/ui/components"
 )
@@ -14,7 +16,7 @@ type Channels struct {
 }
 
 func NewChannels() *Channels {
-	return &Channels{
+	v := &Channels{
 		panel: components.NewPanel("channels", []components.Column{
 			{Name: "name"},
 			{Name: "user name"},
@@ -25,6 +27,22 @@ func NewChannels() *Channels {
 			{Name: "unacked"},
 		}),
 	}
+
+	v.panel.SetCellStyle(func(row, col int, value string) tcell.Style {
+		if col == 3 {
+			switch {
+			case strings.HasPrefix(value, "running"):
+				return tcell.StyleDefault.Foreground(color.Green)
+			case strings.HasPrefix(value, "idle"):
+				return tcell.StyleDefault.Foreground(color.Orange)
+			default:
+				return tcell.StyleDefault.Foreground(color.Red)
+			}
+		}
+		return tcell.StyleDefault.Foreground(color.White)
+	})
+
+	return v
 }
 
 func (v *Channels) Title() string {

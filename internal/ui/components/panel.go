@@ -7,6 +7,8 @@ import (
 	"github.com/gdamore/tcell/v3/color"
 )
 
+type CellStyle func(row, col int, value string) tcell.Style
+
 type Panel struct {
 	title   string
 	columns []Column
@@ -15,6 +17,8 @@ type Panel struct {
 	selected   int
 	offset     int
 	x, y, w, h int
+
+	CellStyle CellStyle
 }
 
 func NewPanel(title string, columns []Column) *Panel {
@@ -40,6 +44,10 @@ func (p *Panel) SetRows(rows [][]string) error {
 
 func (p *Panel) SetBounds(x, y, w, h int) {
 	p.x, p.y, p.w, p.h = x, y, w, h
+}
+
+func (p *Panel) SetCellStyle(cellStyle CellStyle) {
+	p.CellStyle = cellStyle
 }
 
 func (p *Panel) Selected() int {
@@ -146,7 +154,13 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 				value = p.rows[rowIndex][colIndex]
 			}
 
-			drawClipped(screen, x+1, y, value, width-2, rowStyle)
+			cellStyle := rowStyle
+			if p.CellStyle != nil && !(active && rowIndex == p.selected) {
+				customStyle := p.CellStyle(rowIndex, colIndex, value)
+				cellStyle = rowStyle.Foreground(customStyle.GetForeground())
+			}
+			drawClipped(screen, x+1, y, value, width-2, cellStyle)
+
 			x += width
 		}
 	}
