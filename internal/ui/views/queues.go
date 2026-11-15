@@ -8,6 +8,7 @@ import (
 	"github.com/gdamore/tcell/v3/color"
 	"github.com/kkrypt0nn/hutch/internal/loader"
 	"github.com/kkrypt0nn/hutch/internal/ui/components"
+	rabbithole "github.com/michaelklishin/rabbit-hole/v3"
 )
 
 type Queues struct {
@@ -76,4 +77,17 @@ func (v *Queues) SetBounds(x, y, w, h int) {
 
 func (v *Queues) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
+}
+
+func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	if key.Key() == tcell.KeyCtrlD {
+		row := v.panel.SelectedRow()
+		if _, err := loader.RabbitMqClient().DeleteQueue(row[0], row[1], rabbithole.QueueDeleteOptions{}); err != nil {
+			return true, err
+		}
+
+		return true, v.Load(ctx, loader)
+	}
+
+	return false, nil
 }

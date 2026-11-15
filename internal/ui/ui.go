@@ -84,6 +84,14 @@ func (ui *UI) Run() error {
 					break
 				}
 
+				handled, err := ui.currentView.HandleKey(ui.ctx, ev, ui.loader)
+				if err != nil {
+					ui.message = fmt.Sprintf("error: %v", err)
+				}
+				if handled {
+					break
+				}
+
 				switch ev.Key() {
 				case tcell.KeyUp:
 					ui.currentView.Panel().Move(-1)

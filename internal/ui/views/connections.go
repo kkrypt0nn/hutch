@@ -72,3 +72,7 @@ func (v *Connections) SetBounds(x, y, w, h int) {
 func (v *Connections) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }
+
+func (v *Connections) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	return false, nil
+}

@@ -2,12 +2,18 @@ package fake
 
 import (
 	"context"
+
+	rabbithole "github.com/michaelklishin/rabbit-hole/v3"
 )
 
 type FakeLoader struct{}
 
 func New() (FakeLoader, error) {
 	return FakeLoader{}, nil
+}
+
+func (FakeLoader) RabbitMqClient() *rabbithole.Client {
+	return nil
 }
 
 func (FakeLoader) LoadNodes(ctx context.Context) ([][]string, error) {

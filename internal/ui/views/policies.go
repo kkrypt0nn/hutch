@@ -53,3 +53,7 @@ func (v *Policies) SetBounds(x, y, w, h int) {
 func (v *Policies) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }
+
+func (v *Policies) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	return false, nil
+}

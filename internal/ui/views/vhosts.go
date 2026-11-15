@@ -75,3 +75,7 @@ func (v *Vhosts) SetBounds(x, y, w, h int) {
 func (v *Vhosts) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }
+
+func (v *Vhosts) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	return false, nil
+}

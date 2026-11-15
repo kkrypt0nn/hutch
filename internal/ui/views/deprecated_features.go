@@ -51,3 +51,7 @@ func (v *DeprecatedFeatures) SetBounds(x, y, w, h int) {
 func (v *DeprecatedFeatures) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }
+
+func (v *DeprecatedFeatures) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	return false, nil
+}

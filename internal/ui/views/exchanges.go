@@ -54,3 +54,7 @@ func (v *Exchanges) SetBounds(x, y, w, h int) {
 func (v *Exchanges) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }
+
+func (v *Exchanges) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	return false, nil
+}

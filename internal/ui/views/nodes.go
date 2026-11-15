@@ -55,3 +55,7 @@ func (v *Nodes) SetBounds(x, y, w, h int) {
 func (v *Nodes) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }
+
+func (v *Nodes) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	return false, nil
+}

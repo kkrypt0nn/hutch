@@ -73,3 +73,7 @@ func (v *Channels) SetBounds(x, y, w, h int) {
 func (v *Channels) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }
+
+func (v *Channels) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	return false, nil
+}

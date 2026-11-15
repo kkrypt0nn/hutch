@@ -66,3 +66,7 @@ func (v *FeatureFlags) SetBounds(x, y, w, h int) {
 func (v *FeatureFlags) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
 }
+
+func (v *FeatureFlags) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	return false, nil
+}

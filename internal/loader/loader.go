@@ -1,8 +1,15 @@
 package loader
 
-import "context"
+import (
+	"context"
+
+	rabbithole "github.com/michaelklishin/rabbit-hole/v3"
+)
 
 type Loader interface {
+	// Management
+	RabbitMqClient() *rabbithole.Client
+
 	// Base
 	LoadNodes(ctx context.Context) ([][]string, error)
 	LoadConnections(ctx context.Context) ([][]string, error)

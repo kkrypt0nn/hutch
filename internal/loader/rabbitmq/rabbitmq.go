@@ -23,6 +23,10 @@ func New(url, username, password string) (*Loader, error) {
 	return &Loader{client: client}, nil
 }
 
+func (l *Loader) RabbitMqClient() *rabbithole.Client {
+	return l.client
+}
+
 func (l *Loader) LoadNodes(ctx context.Context) ([][]string, error) {
 	nodes, err := l.client.ListNodes()
 	if err != nil {
