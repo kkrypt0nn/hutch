@@ -1,0 +1,3 @@
+[submodule "third_party/rabbit-hole"]
+	path = third_party/rabbit-hole
+	url = https://github.com/kkrypt0nn/rabbit-hole.git

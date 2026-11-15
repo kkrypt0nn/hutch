@@ -8,6 +8,8 @@ require (
 	github.com/michaelklishin/rabbit-hole/v3 v3.6.0
 )
 
+replace github.com/michaelklishin/rabbit-hole/v3 => ./third_party/rabbit-hole
+
 require (
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect

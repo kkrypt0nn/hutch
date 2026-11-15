@@ -63,3 +63,11 @@ func (FakeLoader) LoadVhosts(ctx context.Context) ([][]string, error) {
 		{"/", "admin", "running", "150", "0", "150", "0 B/s", "0 B/s", "0.00/s", "0.00/s"},
 	}, nil
 }
+
+func (FakeLoader) LoadFeatureFlags(ctx context.Context) ([][]string, error) {
+	return [][]string{
+		{"rabbitmq_4.3.0", "", "✓", "Allows rolling upgrades to 4.3.x"},
+		{"rabbitmq_4.4.0", "", "𐄂", "Allows rolling upgrades to 4.4.x"},
+		{"tie_binding_to_dest_with_keep_while_cond", "", "𐄂", "Use keep_while condition to tie a binding record lifetime to its destination record in Khepri"},
+	}, nil
+}

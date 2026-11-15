@@ -268,3 +268,31 @@ func (l *Loader) LoadVhosts(ctx context.Context) ([][]string, error) {
 
 	return rows, nil
 }
+
+func (l *Loader) LoadFeatureFlags(ctx context.Context) ([][]string, error) {
+	featureFlags, err := l.client.ListFeatureFlags()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(featureFlags))
+	for _, featureFlag := range featureFlags {
+		if featureFlag.RequireLevel != "none" {
+			continue
+		}
+
+		state := "✓"
+		if featureFlag.State != rabbithole.StateEnabled {
+			state = "𐄂"
+		}
+
+		rows = append(rows, []string{
+			featureFlag.Name,
+			"",
+			state,
+			featureFlag.Desc,
+		})
+	}
+
+	return rows, nil
+}

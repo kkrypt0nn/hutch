@@ -132,6 +132,9 @@ func (ui *UI) executeCommand() {
 	case "exchanges", "ex":
 		ui.currentView = views.NewExchanges()
 		ui.loadView()
+	case "feat", "features", "featureflags":
+		ui.currentView = views.NewFeatureFlags()
+		ui.loadView()
 	case "nodes", "n":
 		ui.currentView = views.NewNodes()
 		ui.loadView()

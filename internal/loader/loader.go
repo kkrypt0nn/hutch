@@ -12,4 +12,5 @@ type Loader interface {
 	// Admin
 	LoadUsers(ctx context.Context) ([][]string, error)
 	LoadVhosts(ctx context.Context) ([][]string, error)
+	LoadFeatureFlags(ctx context.Context) ([][]string, error)
 }
