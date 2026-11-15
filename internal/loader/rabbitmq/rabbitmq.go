@@ -328,3 +328,23 @@ func (l *Loader) LoadDeprecatedFeatures(ctx context.Context) ([][]string, error)
 
 	return rows, nil
 }
+
+func (l *Loader) LoadPolicies(ctx context.Context) ([][]string, error) {
+	policies, err := l.client.ListPolicies()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(policies))
+	for _, policy := range policies {
+		rows = append(rows, []string{
+			policy.Vhost,
+			policy.Name,
+			policy.Pattern,
+			policy.ApplyTo,
+			strconv.Itoa(policy.Priority),
+		})
+	}
+
+	return rows, nil
+}

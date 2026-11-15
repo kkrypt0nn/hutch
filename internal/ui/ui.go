@@ -129,17 +129,20 @@ func (ui *UI) executeCommand() {
 	case "connections", "conn":
 		ui.currentView = views.NewConnections()
 		ui.loadView()
-	case "deprecated", "deprecatedfeatures":
+	case "deprecated", "deprecatedfeatures", "d":
 		ui.currentView = views.NewDeprecatedFeatures()
 		ui.loadView()
-	case "exchanges", "ex":
+	case "exchanges", "ex", "e":
 		ui.currentView = views.NewExchanges()
 		ui.loadView()
-	case "feat", "features", "featureflags":
+	case "feat", "features", "featureflags", "f":
 		ui.currentView = views.NewFeatureFlags()
 		ui.loadView()
 	case "nodes", "n":
 		ui.currentView = views.NewNodes()
+		ui.loadView()
+	case "policies", "p":
+		ui.currentView = views.NewPolicies()
 		ui.loadView()
 	case "queues", "q":
 		ui.currentView = views.NewQueues()

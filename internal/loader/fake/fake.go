@@ -79,3 +79,10 @@ func (FakeLoader) LoadDeprecatedFeatures(ctx context.Context) ([][]string, error
 		{"management_metrics_collection", "Permitted by default", "permitted"},
 	}, nil
 }
+
+func (FakeLoader) LoadPolicies(ctx context.Context) ([][]string, error) {
+	return [][]string{
+		{"/", "test", "pat", "queues", "0"},
+		{"/", "other-test", "pat", "quorum_queues", "0"},
+	}, nil
+}
