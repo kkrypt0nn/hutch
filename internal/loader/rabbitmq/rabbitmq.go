@@ -207,7 +207,7 @@ func (l *Loader) LoadUsers(ctx context.Context) ([][]string, error) {
 		for _, permission := range permissions {
 			canAccessVhosts = append(canAccessVhosts, permission.Vhost)
 		}
-		canAccessVhostsString := "No access"
+		canAccessVhostsString := "no access"
 		if len(canAccessVhosts) > 0 {
 			canAccessVhostsString = strings.Join(canAccessVhosts, ",")
 		}
@@ -291,6 +291,38 @@ func (l *Loader) LoadFeatureFlags(ctx context.Context) ([][]string, error) {
 			"",
 			state,
 			featureFlag.Desc,
+		})
+	}
+
+	return rows, nil
+}
+
+func (l *Loader) LoadDeprecatedFeatures(ctx context.Context) ([][]string, error) {
+	deprecatedFeatures, err := l.client.ListDeprecatedFeatures()
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(deprecatedFeatures))
+	for _, deprecatedFeature := range deprecatedFeatures {
+		var phase string
+		switch deprecatedFeature.Phase {
+		case rabbithole.DeprecationPermittedByDefault:
+			phase = "permitted by default"
+		case rabbithole.DeprecationDeniedByDefault:
+			phase = "denied by default"
+		case rabbithole.DeprecationDisconnected:
+			phase = "disconnect"
+		case rabbithole.DeprecationRemoved:
+			phase = "removed"
+		default:
+			phase = "unknown"
+		}
+
+		rows = append(rows, []string{
+			deprecatedFeature.Name,
+			phase,
+			deprecatedFeature.State,
 		})
 	}
 

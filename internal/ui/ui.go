@@ -129,6 +129,9 @@ func (ui *UI) executeCommand() {
 	case "connections", "conn":
 		ui.currentView = views.NewConnections()
 		ui.loadView()
+	case "deprecated", "deprecatedfeatures":
+		ui.currentView = views.NewDeprecatedFeatures()
+		ui.loadView()
 	case "exchanges", "ex":
 		ui.currentView = views.NewExchanges()
 		ui.loadView()

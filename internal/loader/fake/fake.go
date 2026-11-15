@@ -71,3 +71,11 @@ func (FakeLoader) LoadFeatureFlags(ctx context.Context) ([][]string, error) {
 		{"tie_binding_to_dest_with_keep_while_cond", "", "𐄂", "Use keep_while condition to tie a binding record lifetime to its destination record in Khepri"},
 	}, nil
 }
+
+func (FakeLoader) LoadDeprecatedFeatures(ctx context.Context) ([][]string, error) {
+	return [][]string{
+		{"queue_master_locator", "Denied by default", "denied"},
+		{"global_qos", "Denied by default", "denied"},
+		{"management_metrics_collection", "Permitted by default", "permitted"},
+	}, nil
+}

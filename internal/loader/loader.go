@@ -13,4 +13,5 @@ type Loader interface {
 	LoadUsers(ctx context.Context) ([][]string, error)
 	LoadVhosts(ctx context.Context) ([][]string, error)
 	LoadFeatureFlags(ctx context.Context) ([][]string, error)
+	LoadDeprecatedFeatures(ctx context.Context) ([][]string, error)
 }
