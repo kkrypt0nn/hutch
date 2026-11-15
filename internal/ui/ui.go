@@ -98,9 +98,12 @@ func (ui *UI) Run() error {
 				case tcell.KeyDown:
 					ui.currentView.Panel().Move(1)
 				case tcell.KeyEnter:
-					ui.message = ui.currentView.Panel().SelectedRow()[0]
+					ui.message = ui.currentView.Panel().FocusedRow()[0]
 				case tcell.KeyRune:
-					if ev.Str() == ":" {
+					switch ev.Str() {
+					case " ":
+						ui.currentView.Panel().ToggleRowSelection()
+					case ":":
 						ui.inCommandMode = true
 						ui.command = ""
 					}

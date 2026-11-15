@@ -14,6 +14,8 @@ import (
 type Queues struct {
 	panel   *components.Panel
 	message string
+
+	popup *components.ConfirmPopup
 }
 
 func NewQueues() *Queues {
@@ -77,17 +79,52 @@ func (v *Queues) SetBounds(x, y, w, h int) {
 
 func (v *Queues) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
+	if v.popup != nil {
+		v.popup.Draw(screen)
+	}
 }
 
 func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	if v.popup != nil && v.popup.Visible() {
+		closed, confirmed := v.popup.HandleKey(key)
+		if closed {
+			v.popup = nil
+			if confirmed {
+				return true, v.deleteSelectedQueues(ctx, loader)
+			}
+		}
+		return true, nil
+	}
+
 	if key.Key() == tcell.KeyCtrlD {
-		row := v.panel.SelectedRow()
-		if _, err := loader.RabbitMqClient().DeleteQueue(row[0], row[1], rabbithole.QueueDeleteOptions{}); err != nil {
-			return true, err
+		rows := v.panel.GetSelectedRows()
+		if len(rows) == 0 {
+			rows = [][]string{v.panel.FocusedRow()}
 		}
 
-		return true, v.Load(ctx, loader)
+		v.popup = components.NewConfirmPopup(
+			"delete queues",
+			"Are you sure you want to delete the selected queues?",
+		)
+
+		return true, nil
 	}
 
 	return false, nil
+}
+
+func (v *Queues) deleteSelectedQueues(ctx context.Context, loader loader.Loader) error {
+	rows := v.panel.GetSelectedRows()
+	if len(rows) == 0 {
+		rows = [][]string{v.panel.FocusedRow()}
+	}
+
+	for _, row := range rows {
+		if _, err := loader.RabbitMqClient().DeleteQueue(row[0], row[1], rabbithole.QueueDeleteOptions{}); err != nil {
+			return err
+		}
+	}
+	v.panel.ClearSelectedRows()
+
+	return v.Load(ctx, loader)
 }

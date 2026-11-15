@@ -14,7 +14,9 @@ type Panel struct {
 	columns []Column
 	rows    [][]string
 
-	selected   int
+	focusedRow   int
+	selectedRows map[int]struct{}
+
 	offset     int
 	x, y, w, h int
 
@@ -23,8 +25,9 @@ type Panel struct {
 
 func NewPanel(title string, columns []Column) *Panel {
 	return &Panel{
-		title:   title,
-		columns: columns,
+		title:        title,
+		columns:      columns,
+		selectedRows: make(map[int]struct{}),
 	}
 }
 
@@ -36,8 +39,9 @@ func (p *Panel) SetRows(rows [][]string) error {
 	}
 
 	p.rows = rows
-	p.selected = min(p.selected, max(0, len(rows)-1))
+	p.focusedRow = min(p.focusedRow, max(0, len(rows)-1))
 	p.offset = min(p.offset, max(0, len(rows)-1))
+	p.ClearSelectedRows()
 
 	return nil
 }
@@ -50,18 +54,53 @@ func (p *Panel) SetCellStyle(cellStyle CellStyle) {
 	p.CellStyle = cellStyle
 }
 
-func (p *Panel) Selected() int {
-	return p.selected
+func (p *Panel) Rows() [][]string {
+	return p.rows
 }
 
-func (p *Panel) SelectedRow() []string {
-	return p.rows[p.selected]
+func (p *Panel) FocusedRowIndex() int {
+	return p.focusedRow
+}
+
+func (p *Panel) FocusedRow() []string {
+	return p.rows[p.focusedRow]
+}
+
+func (p *Panel) ToggleRowSelection() {
+	if _, exists := p.selectedRows[p.focusedRow]; exists {
+		delete(p.selectedRows, p.focusedRow)
+		return
+	}
+	p.selectedRows[p.focusedRow] = struct{}{}
+}
+
+func (p *Panel) IsRowSelected(row int) bool {
+	_, exists := p.selectedRows[row]
+	return exists
+}
+
+func (p *Panel) GetSelectedRows() [][]string {
+	rows := make([][]string, 0, len(p.selectedRows))
+	for i, row := range p.rows {
+		if _, exists := p.selectedRows[i]; exists {
+			rows = append(rows, row)
+		}
+	}
+	return rows
+}
+
+func (p *Panel) SelectedRowCount() int {
+	return len(p.selectedRows)
+}
+
+func (p *Panel) ClearSelectedRows() {
+	clear(p.selectedRows)
 }
 
 func (p *Panel) Move(delta int) bool {
-	old := p.selected
-	p.selected = max(0, min(p.selected+delta, len(p.rows)-1))
-	return old != p.selected
+	old := p.focusedRow
+	p.focusedRow = max(0, min(p.focusedRow+delta, len(p.rows)-1))
+	return old != p.focusedRow
 }
 
 func (p *Panel) Draw(screen tcell.Screen, active bool) {
@@ -119,11 +158,11 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 		return
 	}
 
-	if p.selected < p.offset {
-		p.offset = p.selected
+	if p.focusedRow < p.offset {
+		p.offset = p.focusedRow
 	}
-	if p.selected >= p.offset+visible {
-		p.offset = p.selected - visible + 1
+	if p.focusedRow >= p.offset+visible {
+		p.offset = p.focusedRow - visible + 1
 	}
 	p.offset = min(p.offset, max(0, len(p.rows)-visible))
 
@@ -135,13 +174,19 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 
 		y := p.y + 2 + visibleRow
 		rowStyle := textStyle
-		if active && rowIndex == p.selected {
+		if active && rowIndex == p.focusedRow {
 			rowStyle = selectedStyle
+		} else if p.IsRowSelected(rowIndex) {
+			rowStyle = tcell.StyleDefault.Foreground(color.Black).Background(color.Teal)
 		}
 
-		if active && rowIndex == p.selected {
+		if active && rowIndex == p.focusedRow {
 			for x := innerX; x < innerX+innerWidth; x++ {
 				screen.SetContent(x, y, ' ', nil, selectedStyle)
+			}
+		} else if p.IsRowSelected(rowIndex) {
+			for x := innerX; x < innerX+innerWidth; x++ {
+				screen.SetContent(x, y, ' ', nil, rowStyle)
 			}
 		}
 
@@ -155,7 +200,7 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 			}
 
 			cellStyle := rowStyle
-			if p.CellStyle != nil && !(active && rowIndex == p.selected) {
+			if p.CellStyle != nil && !(active && rowIndex == p.focusedRow) {
 				cellStyle = rowStyle.Foreground(p.CellStyle(rowIndex, colIndex, value).GetForeground())
 			}
 			drawClipped(screen, x+1, y, value, width-2, cellStyle)
