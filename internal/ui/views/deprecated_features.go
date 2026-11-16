@@ -55,3 +55,7 @@ func (v *DeprecatedFeatures) Draw(screen tcell.Screen) {
 func (v *DeprecatedFeatures) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
 	return false, nil
 }
+
+func (v *DeprecatedFeatures) Keybinds() []Keybind {
+	return []Keybind{}
+}

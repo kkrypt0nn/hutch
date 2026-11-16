@@ -13,20 +13,21 @@ import (
 )
 
 type UI struct {
-	ctx           context.Context
-	cancel        context.CancelFunc
-	screen        tcell.Screen
-	loader        loader.Loader
-	currentView   views.View
+	ctx    context.Context
+	cancel context.CancelFunc
+
+	screen      tcell.Screen
+	loader      loader.Loader
+	currentView views.View
+
 	message       string
 	inCommandMode bool
 	command       string
 }
 
 type loadResult struct {
-	view    views.View
-	message string
-	err     error
+	view views.View
+	err  error
 }
 
 func NewUI(loader loader.Loader) *UI {
@@ -48,6 +49,7 @@ func (ui *UI) Run() error {
 	if err != nil {
 		return err
 	}
+
 	if err := screen.Init(); err != nil {
 		return err
 	}
@@ -199,28 +201,83 @@ func (ui *UI) handleLoadResult(result loadResult) {
 
 func (ui *UI) draw() {
 	ui.screen.Clear()
-	ui.layout()
 
+	width, height := ui.screen.Size()
+	headerHeight := ui.headerHeight()
+	statusHeight := 1
+
+	ui.drawHeader()
+
+	y := headerHeight
 	if ui.inCommandMode {
 		ui.drawCommandRectangle()
+		y += 3
 	}
+
+	ui.currentView.SetBounds(0, y, width, max(2, height-y-statusHeight))
 	ui.currentView.Draw(ui.screen)
+
 	ui.drawStatusBar()
 
 	ui.screen.Show()
 }
 
-func (ui *UI) layout() {
-	width, height := ui.screen.Size()
-	y := 0
-	panelHeight := height - 1
+func (ui *UI) headerHeight() int {
+	keybinds := ui.currentView.Keybinds()
+	return max(2, (len(keybinds)+2)/3+1)
+}
 
-	if ui.inCommandMode {
-		y = 3
-		panelHeight -= y
+func (ui *UI) drawHeader() {
+	width, _ := ui.screen.Size()
+
+	ui.drawTitle()
+	ui.drawKeybinds(width)
+	ui.drawHeaderSeparator(width)
+}
+
+func (ui *UI) drawTitle() {
+	style := tcell.StyleDefault.Foreground(color.Orange).Bold(true)
+	components.DrawText(ui.screen, 1, 0, "hutch v0.1.0-dev", style)
+}
+
+func (ui *UI) drawKeybinds(width int) {
+	keybinds := ui.currentView.Keybinds()
+	keyStyle := tcell.StyleDefault.Foreground(color.White).Bold(true)
+	descStyle := tcell.StyleDefault.Foreground(color.Gray)
+
+	for row := 0; row < ui.headerHeight()-1; row++ {
+		start := row * 3
+		end := min(start+3, len(keybinds))
+		if start >= len(keybinds) {
+			break
+		}
+		ui.drawKeybindRow(width, row, keybinds[start:end], keyStyle, descStyle)
 	}
+}
 
-	ui.currentView.SetBounds(0, y, width, max(2, panelHeight))
+func (ui *UI) drawKeybindRow(width int, row int, keybinds []views.Keybind, keyStyle tcell.Style, descStyle tcell.Style) {
+	x := width + 2
+
+	for i := len(keybinds) - 1; i >= 0; i-- {
+		keybind := keybinds[i]
+
+		keyWidth := len([]rune(keybind.Key))
+		descWidth := len([]rune(keybind.Description))
+		itemWidth := keyWidth + descWidth + 4
+
+		x -= itemWidth
+		if x < 9 {
+			break
+		}
+
+		components.DrawText(ui.screen, x, row, keybind.Key, keyStyle)
+		components.DrawText(ui.screen, x+keyWidth, row, fmt.Sprintf(" %s", keybind.Description), descStyle)
+	}
+}
+
+func (ui *UI) drawHeaderSeparator(width int) {
+	style := tcell.StyleDefault.Foreground(color.DarkGray)
+	components.DrawText(ui.screen, 0, ui.headerHeight()-1, strings.Repeat("─", width), style)
 }
 
 func (ui *UI) drawStatusBar() {
@@ -229,9 +286,11 @@ func (ui *UI) drawStatusBar() {
 		return
 	}
 
-	style := tcell.StyleDefault.Foreground(color.DarkCyan).Bold(true)
-	components.DrawText(ui.screen, 0, height-1, strings.Repeat(" ", width), tcell.StyleDefault)
-	components.DrawText(ui.screen, 1, height-1, ui.message, style)
+	backgroundStyle := tcell.StyleDefault
+	messageStyle := tcell.StyleDefault.Foreground(color.DarkCyan).Bold(true)
+
+	components.DrawText(ui.screen, 0, height-1, strings.Repeat(" ", width), backgroundStyle)
+	components.DrawText(ui.screen, 1, height-1, ui.message, messageStyle)
 }
 
 func (ui *UI) drawCommandRectangle() {
@@ -240,21 +299,23 @@ func (ui *UI) drawCommandRectangle() {
 		return
 	}
 
+	y := ui.headerHeight()
+
 	borderStyle := tcell.StyleDefault.Foreground(color.Orange)
 	textStyle := tcell.StyleDefault.Foreground(color.DarkOrange)
 
 	for x := 1; x < width-1; x++ {
-		ui.screen.SetContent(x, 0, '─', nil, borderStyle)
-		ui.screen.SetContent(x, 2, '─', nil, borderStyle)
+		ui.screen.SetContent(x, y, '─', nil, borderStyle)
+		ui.screen.SetContent(x, y+2, '─', nil, borderStyle)
 	}
 
-	ui.screen.SetContent(0, 0, '┌', nil, borderStyle)
-	ui.screen.SetContent(width-1, 0, '┐', nil, borderStyle)
-	ui.screen.SetContent(0, 2, '└', nil, borderStyle)
-	ui.screen.SetContent(width-1, 2, '┘', nil, borderStyle)
+	ui.screen.SetContent(0, y, '┌', nil, borderStyle)
+	ui.screen.SetContent(width-1, y, '┐', nil, borderStyle)
+	ui.screen.SetContent(0, y+2, '└', nil, borderStyle)
+	ui.screen.SetContent(width-1, y+2, '┘', nil, borderStyle)
 
-	ui.screen.SetContent(0, 1, '│', nil, borderStyle)
-	ui.screen.SetContent(width-1, 1, '│', nil, borderStyle)
+	ui.screen.SetContent(0, y+1, '│', nil, borderStyle)
+	ui.screen.SetContent(width-1, y+1, '│', nil, borderStyle)
 
-	components.DrawText(ui.screen, 2, 1, fmt.Sprintf("> %s█", ui.command), textStyle)
+	components.DrawText(ui.screen, 2, y+1, fmt.Sprintf("> %s█", ui.command), textStyle)
 }

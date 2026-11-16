@@ -8,6 +8,11 @@ import (
 	"github.com/kkrypt0nn/hutch/internal/ui/components"
 )
 
+type Keybind struct {
+	Key         string
+	Description string
+}
+
 type View interface {
 	Title() string
 	Panel() *components.Panel
@@ -15,4 +20,5 @@ type View interface {
 	SetBounds(x, y, w, h int)
 	Draw(screen tcell.Screen)
 	HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error)
+	Keybinds() []Keybind
 }

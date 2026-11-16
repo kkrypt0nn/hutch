@@ -79,3 +79,7 @@ func (v *Vhosts) Draw(screen tcell.Screen) {
 func (v *Vhosts) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
 	return false, nil
 }
+
+func (v *Vhosts) Keybinds() []Keybind {
+	return []Keybind{}
+}

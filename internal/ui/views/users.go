@@ -70,3 +70,7 @@ func (v *Users) Draw(screen tcell.Screen) {
 func (v *Users) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
 	return false, nil
 }
+
+func (v *Users) Keybinds() []Keybind {
+	return []Keybind{}
+}

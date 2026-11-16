@@ -57,3 +57,7 @@ func (v *Policies) Draw(screen tcell.Screen) {
 func (v *Policies) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
 	return false, nil
 }
+
+func (v *Policies) Keybinds() []Keybind {
+	return []Keybind{}
+}

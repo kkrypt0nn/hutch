@@ -77,3 +77,7 @@ func (v *Channels) Draw(screen tcell.Screen) {
 func (v *Channels) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
 	return false, nil
 }
+
+func (v *Channels) Keybinds() []Keybind {
+	return []Keybind{}
+}

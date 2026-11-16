@@ -59,3 +59,7 @@ func (v *Nodes) Draw(screen tcell.Screen) {
 func (v *Nodes) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
 	return false, nil
 }
+
+func (v *Nodes) Keybinds() []Keybind {
+	return []Keybind{}
+}

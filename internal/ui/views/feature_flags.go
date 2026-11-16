@@ -70,3 +70,7 @@ func (v *FeatureFlags) Draw(screen tcell.Screen) {
 func (v *FeatureFlags) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
 	return false, nil
 }
+
+func (v *FeatureFlags) Keybinds() []Keybind {
+	return []Keybind{}
+}

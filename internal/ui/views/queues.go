@@ -128,3 +128,9 @@ func (v *Queues) deleteSelectedQueues(ctx context.Context, loader loader.Loader)
 
 	return v.Load(ctx, loader)
 }
+
+func (v *Queues) Keybinds() []Keybind {
+	return []Keybind{
+		{Key: "ctrl+d", Description: "delete"},
+	}
+}

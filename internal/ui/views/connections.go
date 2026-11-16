@@ -76,3 +76,7 @@ func (v *Connections) Draw(screen tcell.Screen) {
 func (v *Connections) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
 	return false, nil
 }
+
+func (v *Connections) Keybinds() []Keybind {
+	return []Keybind{}
+}
