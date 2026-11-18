@@ -38,6 +38,7 @@ func (p *ConfirmPopup) HandleKey(key *tcell.EventKey) (bool, bool) {
 	case tcell.KeyEnter:
 		p.Close()
 		return true, true
+
 	case tcell.KeyEscape:
 		p.Close()
 		return true, false

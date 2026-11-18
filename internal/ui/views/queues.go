@@ -15,7 +15,8 @@ type Queues struct {
 	panel   *components.Panel
 	message string
 
-	popup *components.ConfirmPopup
+	confirmPopup *components.ConfirmPopup
+	inputPopup   *components.InputPopup
 }
 
 func NewQueues() *Queues {
@@ -79,19 +80,50 @@ func (v *Queues) SetBounds(x, y, w, h int) {
 
 func (v *Queues) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
-	if v.popup != nil {
-		v.popup.Draw(screen)
+
+	if v.confirmPopup != nil {
+		v.confirmPopup.Draw(screen)
+	}
+
+	if v.inputPopup != nil {
+		v.inputPopup.Draw(screen)
 	}
 }
 
 func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
-	if v.popup != nil && v.popup.Visible() {
-		closed, confirmed := v.popup.HandleKey(key)
+	if v.confirmPopup != nil && v.confirmPopup.Visible() {
+		closed, confirmed := v.confirmPopup.HandleKey(key)
 		if closed {
-			v.popup = nil
+			v.confirmPopup = nil
 			if confirmed {
 				return true, v.deleteSelectedQueues(ctx, loader)
 			}
+		}
+		return true, nil
+	}
+
+	if v.inputPopup != nil && v.inputPopup.Visible() {
+		closed, confirmed := v.inputPopup.HandleKey(key)
+		if confirmed {
+			fields := v.inputPopup.Fields()
+			v.inputPopup = nil
+			if len(fields) >= 2 {
+				vhost := fields[0].Value
+				queueName := fields[1].Value
+				if vhost != "" && queueName != "" {
+					_, err := loader.RabbitMqClient().DeclareQueue(
+						vhost,
+						queueName,
+						rabbithole.QueueSettings{Durable: true},
+					)
+					if err != nil {
+						return true, err
+					}
+					return true, v.Load(ctx, loader)
+				}
+			}
+		} else if !closed {
+			return false, nil
 		}
 		return true, nil
 	}
@@ -101,12 +133,22 @@ func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader load
 		if len(rows) == 0 {
 			rows = [][]string{v.panel.FocusedRow()}
 		}
-
-		v.popup = components.NewConfirmPopup(
+		v.confirmPopup = components.NewConfirmPopup(
 			"delete queues",
 			"Are you sure you want to delete the selected queues?",
 		)
+		return true, nil
+	}
 
+	if key.Key() == tcell.KeyCtrlN {
+		v.inputPopup = components.NewInputPopup(
+			"create queue",
+			[]components.InputField{
+				{Label: "vhost"},
+				{Label: "queue name"},
+			},
+			2,
+		)
 		return true, nil
 	}
 
@@ -132,5 +174,6 @@ func (v *Queues) deleteSelectedQueues(ctx context.Context, loader loader.Loader)
 func (v *Queues) Keybinds() []Keybind {
 	return []Keybind{
 		{Key: "ctrl+d", Description: "delete"},
+		{Key: "ctrl+n", Description: "new queue"},
 	}
 }
