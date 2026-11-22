@@ -11,19 +11,17 @@ type InputField struct {
 }
 
 type InputPopup struct {
-	title     string
-	fields    []InputField
-	focused   int
-	visible   bool
-	maxFields int
+	title   string
+	fields  []InputField
+	focused int
+	visible bool
 }
 
-func NewInputPopup(title string, fields []InputField, maxFields int) *InputPopup {
+func NewInputPopup(title string, fields []InputField) *InputPopup {
 	return &InputPopup{
-		title:     title,
-		fields:    fields,
-		visible:   true,
-		maxFields: maxFields,
+		title:   title,
+		fields:  fields,
+		visible: true,
 	}
 }
 
@@ -40,10 +38,6 @@ func (p *InputPopup) Fields() []InputField {
 }
 
 func (p *InputPopup) AddField(field InputField) {
-	if p.maxFields > 0 && len(p.fields) >= p.maxFields {
-		return
-	}
-
 	p.fields = append(p.fields, field)
 	p.focused = len(p.fields) - 1
 }

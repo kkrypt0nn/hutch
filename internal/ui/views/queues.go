@@ -147,7 +147,6 @@ func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader load
 				{Label: "vhost"},
 				{Label: "queue name"},
 			},
-			2,
 		)
 		return true, nil
 	}
