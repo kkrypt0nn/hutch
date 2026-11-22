@@ -1,13 +1,16 @@
 package components
 
 import (
+	"strings"
+
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
 )
 
 type InputField struct {
-	Label string
-	Value string
+	Label  string
+	Value  string
+	Secret bool
 }
 
 type InputPopup struct {
@@ -130,6 +133,9 @@ func (p *InputPopup) Draw(screen tcell.Screen) {
 		DrawText(screen, x+2, row, label, labelStyle)
 
 		value := field.Value
+		if field.Secret {
+			value = strings.Repeat("*", len(value))
+		}
 		if i == p.focused {
 			value += "█"
 		}

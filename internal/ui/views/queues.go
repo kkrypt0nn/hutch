@@ -107,7 +107,7 @@ func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader load
 		if confirmed {
 			fields := v.inputPopup.Fields()
 			v.inputPopup = nil
-			if len(fields) >= 2 {
+			if len(fields) == 2 {
 				vhost := fields[0].Value
 				queueName := fields[1].Value
 				if vhost != "" && queueName != "" {
@@ -172,7 +172,7 @@ func (v *Queues) deleteSelectedQueues(ctx context.Context, loader loader.Loader)
 
 func (v *Queues) Keybinds() []Keybind {
 	return []Keybind{
-		{Key: "ctrl+d", Description: "delete"},
 		{Key: "ctrl+n", Description: "new queue"},
+		{Key: "ctrl+d", Description: "delete"},
 	}
 }

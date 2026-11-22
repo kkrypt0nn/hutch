@@ -2,16 +2,21 @@ package views
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
 	"github.com/kkrypt0nn/hutch/internal/loader"
 	"github.com/kkrypt0nn/hutch/internal/ui/components"
+	rabbithole "github.com/michaelklishin/rabbit-hole/v3"
 )
 
 type Users struct {
 	panel   *components.Panel
 	message string
+
+	confirmPopup *components.ConfirmPopup
+	inputPopup   *components.InputPopup
 }
 
 func NewUsers() *Users {
@@ -65,12 +70,105 @@ func (v *Users) SetBounds(x, y, w, h int) {
 
 func (v *Users) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
+
+	if v.confirmPopup != nil {
+		v.confirmPopup.Draw(screen)
+	}
+
+	if v.inputPopup != nil {
+		v.inputPopup.Draw(screen)
+	}
 }
 
 func (v *Users) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	if v.confirmPopup != nil && v.confirmPopup.Visible() {
+		closed, confirmed := v.confirmPopup.HandleKey(key)
+		if closed {
+			v.confirmPopup = nil
+			if confirmed {
+				return true, v.deleteSelectedUsers(ctx, loader)
+			}
+		}
+		return true, nil
+	}
+
+	if v.inputPopup != nil && v.inputPopup.Visible() {
+		closed, confirmed := v.inputPopup.HandleKey(key)
+		if confirmed {
+			fields := v.inputPopup.Fields()
+			v.inputPopup = nil
+			if len(fields) == 3 {
+				username := fields[0].Value
+				password := fields[1].Value
+				password_confirm := fields[2].Value
+				if password != password_confirm {
+					return true, fmt.Errorf("password confirmation failed")
+				}
+				if username != "" {
+					_, err := loader.RabbitMqClient().PutUser(
+						username,
+						rabbithole.UserSettings{
+							Password: password,
+						},
+					)
+					if err != nil {
+						return true, err
+					}
+					return true, v.Load(ctx, loader)
+				}
+			}
+		} else if !closed {
+			return false, nil
+		}
+		return true, nil
+	}
+
+	if key.Key() == tcell.KeyCtrlD {
+		rows := v.panel.GetSelectedRows()
+		if len(rows) == 0 {
+			rows = [][]string{v.panel.FocusedRow()}
+		}
+		v.confirmPopup = components.NewConfirmPopup(
+			"delete users",
+			"Are you sure you want to delete the selected users?",
+		)
+		return true, nil
+	}
+
+	if key.Key() == tcell.KeyCtrlN {
+		v.inputPopup = components.NewInputPopup(
+			"create user",
+			[]components.InputField{
+				{Label: "username"},
+				{Label: "password", Secret: true},
+				{Label: "password (confirm)", Secret: true},
+			},
+		)
+		return true, nil
+	}
+
 	return false, nil
 }
 
+func (v *Users) deleteSelectedUsers(ctx context.Context, loader loader.Loader) error {
+	rows := v.panel.GetSelectedRows()
+	if len(rows) == 0 {
+		rows = [][]string{v.panel.FocusedRow()}
+	}
+
+	for _, row := range rows {
+		if _, err := loader.RabbitMqClient().DeleteUser(row[0]); err != nil {
+			return err
+		}
+	}
+	v.panel.ClearSelectedRows()
+
+	return v.Load(ctx, loader)
+}
+
 func (v *Users) Keybinds() []Keybind {
-	return []Keybind{}
+	return []Keybind{
+		{Key: "ctrl+n", Description: "new user"},
+		{Key: "ctrl+d", Description: "delete"},
+	}
 }
