@@ -24,11 +24,11 @@ func (FakeLoader) LoadNodes(ctx context.Context) ([][]string, error) {
 	}, nil
 }
 
-func (FakeLoader) LoadConnections(ctx context.Context) ([][]string, error) {
+func (FakeLoader) LoadConnections(ctx context.Context) ([][]string, []string, error) {
 	return [][]string{
 		{"192.168.215.1:39108", "admin", "running", "false", "AMQP 0-9-1", "1"},
 		{"192.168.215.1:43822", "admin", "idle", "true", "AMQP 0-9-1", "1"},
-	}, nil
+	}, nil, nil
 }
 
 func (FakeLoader) LoadChannels(ctx context.Context) ([][]string, error) {

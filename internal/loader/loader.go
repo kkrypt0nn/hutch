@@ -12,7 +12,7 @@ type Loader interface {
 
 	// Base
 	LoadNodes(ctx context.Context) ([][]string, error)
-	LoadConnections(ctx context.Context) ([][]string, error)
+	LoadConnections(ctx context.Context) ([][]string, []string, error)
 	LoadChannels(ctx context.Context) ([][]string, error)
 	LoadExchanges(ctx context.Context) ([][]string, error)
 	LoadQueues(ctx context.Context) ([][]string, error)

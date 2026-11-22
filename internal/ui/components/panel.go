@@ -2,6 +2,7 @@ package components
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
@@ -87,6 +88,15 @@ func (p *Panel) GetSelectedRows() [][]string {
 		}
 	}
 	return rows
+}
+
+func (p *Panel) GetSelectedRowIndices() []int {
+	indices := make([]int, 0, len(p.selectedRows))
+	for i := range p.selectedRows {
+		indices = append(indices, i)
+	}
+	slices.Sort(indices)
+	return indices
 }
 
 func (p *Panel) SelectedRowCount() int {

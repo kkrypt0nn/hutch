@@ -49,14 +49,16 @@ func (l *Loader) LoadNodes(ctx context.Context) ([][]string, error) {
 	return rows, nil
 }
 
-func (l *Loader) LoadConnections(ctx context.Context) ([][]string, error) {
+func (l *Loader) LoadConnections(ctx context.Context) ([][]string, []string, error) {
 	// TODO: Use PagedListConnectionsWithParameters
 	connections, err := l.client.ListConnections()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	rows := make([][]string, 0, len(connections))
+	names := make([]string, 0, len(connections))
+
 	for _, connection := range connections {
 		rows = append(rows, []string{
 			connection.Host,
@@ -66,9 +68,10 @@ func (l *Loader) LoadConnections(ctx context.Context) ([][]string, error) {
 			connection.Protocol,
 			strconv.Itoa(connection.Channels),
 		})
+		names = append(names, connection.Name)
 	}
 
-	return rows, nil
+	return rows, names, nil
 }
 
 func (l *Loader) LoadChannels(ctx context.Context) ([][]string, error) {

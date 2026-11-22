@@ -13,6 +13,10 @@ import (
 type Connections struct {
 	panel   *components.Panel
 	message string
+
+	connectionNames []string
+
+	confirmPopup *components.ConfirmPopup
 }
 
 func NewConnections() *Connections {
@@ -53,10 +57,12 @@ func (v *Connections) Panel() *components.Panel {
 }
 
 func (v *Connections) Load(ctx context.Context, loader loader.Loader) error {
-	rows, err := loader.LoadConnections(ctx)
+	rows, names, err := loader.LoadConnections(ctx)
 	if err != nil {
 		return err
 	}
+
+	v.connectionNames = names
 
 	if err := v.panel.SetRows(rows); err != nil {
 		return err
@@ -71,12 +77,57 @@ func (v *Connections) SetBounds(x, y, w, h int) {
 
 func (v *Connections) Draw(screen tcell.Screen) {
 	v.panel.Draw(screen, true)
+
+	if v.confirmPopup != nil {
+		v.confirmPopup.Draw(screen)
+	}
 }
 
 func (v *Connections) HandleKey(ctx context.Context, key *tcell.EventKey, loader loader.Loader) (bool, error) {
+	if v.confirmPopup != nil && v.confirmPopup.Visible() {
+		closed, confirmed := v.confirmPopup.HandleKey(key)
+		if closed {
+			v.confirmPopup = nil
+			if confirmed {
+				return true, v.forceDisconnect(ctx, loader)
+			}
+		}
+		return true, nil
+	}
+
+	if key.Key() == tcell.KeyCtrlD {
+		rows := v.panel.GetSelectedRows()
+		if len(rows) == 0 {
+			rows = [][]string{v.panel.FocusedRow()}
+		}
+		v.confirmPopup = components.NewConfirmPopup(
+			"force disconnect connections",
+			"Are you sure you want to force disconnect the selected connections?",
+		)
+		return true, nil
+	}
+
 	return false, nil
 }
 
+func (v *Connections) forceDisconnect(ctx context.Context, loader loader.Loader) error {
+	indices := v.panel.GetSelectedRowIndices()
+	if len(indices) == 0 {
+		indices = []int{v.panel.FocusedRowIndex()}
+	}
+
+	for _, index := range indices {
+		if _, err := loader.RabbitMqClient().CloseConnection(v.connectionNames[index]); err != nil {
+			return err
+		}
+	}
+	v.panel.ClearSelectedRows()
+
+	return v.Load(ctx, loader)
+}
+
 func (v *Connections) Keybinds() []Keybind {
-	return []Keybind{}
+	return []Keybind{
+		{Key: "ctrl+d", Description: "force disconnect"},
+	}
 }
