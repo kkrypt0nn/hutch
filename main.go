@@ -4,6 +4,7 @@ import (
 	"log"
 	"os"
 
+	"github.com/kkrypt0nn/hutch/internal/config"
 	"github.com/kkrypt0nn/hutch/internal/loader"
 	"github.com/kkrypt0nn/hutch/internal/loader/fake"
 	"github.com/kkrypt0nn/hutch/internal/loader/rabbitmq"
@@ -13,12 +14,15 @@ import (
 func main() {
 	loadFake := len(os.Args) >= 2 && os.Args[1] == "fake"
 
-	var loader loader.Loader
-	var err error
+	var (
+		loader loader.Loader
+		err    error
+	)
 	if loadFake {
 		loader, err = fake.New()
 	} else {
-		loader, err = rabbitmq.New("http://localhost:15672", "admin", "admin")
+		cfg := config.Load()
+		loader, err = rabbitmq.New(cfg.RabbitMQURL, cfg.RabbitMQUsername, cfg.RabbitMQPassword)
 	}
 	if err != nil {
 		log.Fatal(err)
