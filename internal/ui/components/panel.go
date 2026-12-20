@@ -2,7 +2,6 @@ package components
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
@@ -16,7 +15,8 @@ type Panel struct {
 	rows    [][]string
 
 	focusedRow   int
-	selectedRows map[int]struct{}
+	selectedRows map[string]struct{}
+	rowKey       func([]string) string
 
 	offset     int
 	x, y, w, h int
@@ -28,7 +28,7 @@ func NewPanel(title string, columns []Column) *Panel {
 	return &Panel{
 		title:        title,
 		columns:      columns,
-		selectedRows: make(map[int]struct{}),
+		selectedRows: make(map[string]struct{}),
 	}
 }
 
@@ -42,9 +42,30 @@ func (p *Panel) SetRows(rows [][]string) error {
 	p.rows = rows
 	p.focusedRow = min(p.focusedRow, max(0, len(rows)-1))
 	p.offset = min(p.offset, max(0, len(rows)-1))
-	p.ClearSelectedRows()
+
+	existing := make(map[string]struct{}, len(rows))
+	for _, row := range rows {
+		existing[p.keyForRow(row)] = struct{}{}
+	}
+
+	for key := range p.selectedRows {
+		if _, exists := existing[key]; !exists {
+			delete(p.selectedRows, key)
+		}
+	}
 
 	return nil
+}
+
+func (p *Panel) SetRowKey(fn func([]string) string) {
+	p.rowKey = fn
+}
+
+func (p *Panel) keyForRow(row []string) string {
+	if p.rowKey != nil {
+		return p.rowKey(row)
+	}
+	return fmt.Sprintf("%q", row)
 }
 
 func (p *Panel) SetBounds(x, y, w, h int) {
@@ -68,22 +89,23 @@ func (p *Panel) FocusedRow() []string {
 }
 
 func (p *Panel) ToggleRowSelection() {
-	if _, exists := p.selectedRows[p.focusedRow]; exists {
-		delete(p.selectedRows, p.focusedRow)
+	key := p.keyForRow(p.rows[p.focusedRow])
+	if _, exists := p.selectedRows[key]; exists {
+		delete(p.selectedRows, key)
 		return
 	}
-	p.selectedRows[p.focusedRow] = struct{}{}
+	p.selectedRows[key] = struct{}{}
 }
 
 func (p *Panel) IsRowSelected(row int) bool {
-	_, exists := p.selectedRows[row]
+	_, exists := p.selectedRows[p.keyForRow(p.rows[row])]
 	return exists
 }
 
 func (p *Panel) GetSelectedRows() [][]string {
 	rows := make([][]string, 0, len(p.selectedRows))
-	for i, row := range p.rows {
-		if _, exists := p.selectedRows[i]; exists {
+	for _, row := range p.rows {
+		if _, exists := p.selectedRows[p.keyForRow(row)]; exists {
 			rows = append(rows, row)
 		}
 	}
@@ -92,10 +114,11 @@ func (p *Panel) GetSelectedRows() [][]string {
 
 func (p *Panel) GetSelectedRowIndices() []int {
 	indices := make([]int, 0, len(p.selectedRows))
-	for i := range p.selectedRows {
-		indices = append(indices, i)
+	for i, row := range p.rows {
+		if _, exists := p.selectedRows[p.keyForRow(row)]; exists {
+			indices = append(indices, i)
+		}
 	}
-	slices.Sort(indices)
 	return indices
 }
 

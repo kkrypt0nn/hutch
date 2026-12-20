@@ -40,6 +40,12 @@ func NewUsers() *Users {
 		return tcell.StyleDefault.Foreground(color.White)
 	})
 
+	v.panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // name
+		})
+	})
+
 	return v
 }
 

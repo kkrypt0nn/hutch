@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/kkrypt0nn/hutch/internal/loader"
@@ -16,15 +17,24 @@ type Exchanges struct {
 }
 
 func NewExchanges() *Exchanges {
+	panel := components.NewPanel("exchanges", []components.Column{
+		{Name: "virtual host"},
+		{Name: "name"},
+		{Name: "type"},
+		{Name: "features"},
+		{Name: "message rate in"},
+		{Name: "message rate out"},
+	})
+
+	panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // virtual host
+			row[1], // name
+		})
+	})
+
 	return &Exchanges{
-		panel: components.NewPanel("exchanges", []components.Column{
-			{Name: "virtual host"},
-			{Name: "name"},
-			{Name: "type"},
-			{Name: "features"},
-			{Name: "message rate in"},
-			{Name: "message rate out"},
-		}),
+		panel: panel,
 	}
 }
 

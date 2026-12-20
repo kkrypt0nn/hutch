@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/kkrypt0nn/hutch/internal/loader"
@@ -14,14 +15,23 @@ type Policies struct {
 }
 
 func NewPolicies() *Policies {
+	panel := components.NewPanel("policies", []components.Column{
+		{Name: "virtual host"},
+		{Name: "name"},
+		{Name: "pattern"},
+		{Name: "apply to"},
+		{Name: "priority"},
+	})
+
+	panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // virtual host
+			row[1], // name
+		})
+	})
+
 	return &Policies{
-		panel: components.NewPanel("policies", []components.Column{
-			{Name: "virtual host"},
-			{Name: "name"},
-			{Name: "pattern"},
-			{Name: "apply to"},
-			{Name: "priority"},
-		}),
+		panel: panel,
 	}
 }
 

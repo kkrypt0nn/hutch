@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/gdamore/tcell/v3"
@@ -43,6 +44,15 @@ func NewConnections() *Connections {
 			}
 		}
 		return tcell.StyleDefault.Foreground(color.White)
+	})
+
+	v.panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // name
+			row[1], // user name
+			row[3], // ssl/tls
+			row[4], // protocol
+		})
 	})
 
 	return v

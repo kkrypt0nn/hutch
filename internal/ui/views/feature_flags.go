@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
@@ -33,6 +34,12 @@ func NewFeatureFlags() *FeatureFlags {
 			}
 		}
 		return tcell.StyleDefault.Foreground(color.White)
+	})
+
+	v.panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // name
+		})
 	})
 
 	return v

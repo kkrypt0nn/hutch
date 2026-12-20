@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/kkrypt0nn/hutch/internal/loader"
@@ -14,16 +15,24 @@ type Nodes struct {
 }
 
 func NewNodes() *Nodes {
+	panel := components.NewPanel("nodes", []components.Column{
+		{Name: "name"},
+		{Name: "file descriptors"},
+		{Name: "erlang processes"},
+		{Name: "memory"},
+		{Name: "disk space"},
+		{Name: "uptime"},
+		{Name: "cores"},
+	})
+
+	panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // name
+		})
+	})
+
 	return &Nodes{
-		panel: components.NewPanel("nodes", []components.Column{
-			{Name: "name"},
-			{Name: "file descriptors"},
-			{Name: "erlang processes"},
-			{Name: "memory"},
-			{Name: "disk space"},
-			{Name: "uptime"},
-			{Name: "cores"},
-		}),
+		panel: panel,
 	}
 }
 

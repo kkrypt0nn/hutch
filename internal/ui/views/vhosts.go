@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/gdamore/tcell/v3"
@@ -42,6 +43,12 @@ func NewVhosts() *Vhosts {
 			}
 		}
 		return tcell.StyleDefault.Foreground(color.White)
+	})
+
+	v.panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // name
+		})
 	})
 
 	return v

@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/gdamore/tcell/v3"
@@ -58,6 +59,13 @@ func NewQueues() *Queues {
 			}
 		}
 		return tcell.StyleDefault.Foreground(color.White)
+	})
+
+	v.panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // virtual host
+			row[1], // name
+		})
 	})
 
 	return v

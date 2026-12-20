@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/kkrypt0nn/hutch/internal/loader"
@@ -14,12 +15,20 @@ type DeprecatedFeatures struct {
 }
 
 func NewDeprecatedFeatures() *DeprecatedFeatures {
+	panel := components.NewPanel("deprecated features", []components.Column{
+		{Name: "name"},
+		{Name: "deprecation phase"},
+		{Name: "current configuration"},
+	})
+
+	panel.SetRowKey(func(row []string) string {
+		return fmt.Sprintf("%q", []string{
+			row[0], // name
+		})
+	})
+
 	return &DeprecatedFeatures{
-		panel: components.NewPanel("deprecated features", []components.Column{
-			{Name: "name"},
-			{Name: "deprecation phase"},
-			{Name: "current configuration"},
-		}),
+		panel: panel,
 	}
 }
 
