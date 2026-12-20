@@ -15,6 +15,8 @@ type Queues struct {
 	panel   *components.Panel
 	message string
 
+	shovelEnabled bool
+
 	confirmPopup *components.ConfirmPopup
 	inputPopup   *components.InputPopup
 }
@@ -62,16 +64,18 @@ func (v *Queues) Panel() *components.Panel {
 }
 
 func (v *Queues) Load(ctx context.Context, loader loader.Loader) error {
+	shovelEnabled, err := loader.ShovelEnabled(ctx)
+	if err != nil {
+		return err
+	}
+	v.shovelEnabled = shovelEnabled
+
 	rows, err := loader.LoadQueues(ctx)
 	if err != nil {
 		return err
 	}
 
-	if err := v.panel.SetRows(rows); err != nil {
-		return err
-	}
-
-	return nil
+	return v.panel.SetRows(rows)
 }
 
 func (v *Queues) SetBounds(x, y, w, h int) {
@@ -107,7 +111,9 @@ func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader load
 		if confirmed {
 			fields := v.inputPopup.Fields()
 			v.inputPopup = nil
+
 			if len(fields) == 2 {
+				// Create queue
 				vhost := fields[0].Value
 				queueName := fields[1].Value
 				if vhost != "" && queueName != "" {
@@ -120,6 +126,24 @@ func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader load
 						return true, err
 					}
 					return true, v.Load(ctx, loader)
+				}
+			} else if len(fields) == 1 {
+				// Move messages
+				destination := fields[0].Value
+				if destination == "" {
+					return true, nil
+				}
+
+				rows := v.panel.GetSelectedRows()
+				if len(rows) == 0 {
+					rows = [][]string{v.panel.FocusedRow()}
+				}
+				for _, row := range rows {
+					vhost := row[0]
+					sourceQueue := row[1]
+					if err := loader.MoveMessages(ctx, vhost, sourceQueue, destination); err != nil {
+						return true, err
+					}
 				}
 			}
 		} else if !closed {
@@ -151,6 +175,16 @@ func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader load
 		return true, nil
 	}
 
+	if key.Key() == tcell.KeyCtrlT && v.shovelEnabled {
+		v.inputPopup = components.NewInputPopup(
+			"move messages",
+			[]components.InputField{
+				{Label: "destination queue"},
+			},
+		)
+		return true, nil
+	}
+
 	return false, nil
 }
 
@@ -171,8 +205,16 @@ func (v *Queues) deleteSelectedQueues(ctx context.Context, loader loader.Loader)
 }
 
 func (v *Queues) Keybinds() []Keybind {
-	return []Keybind{
+	keybinds := []Keybind{
 		{Key: "ctrl+n", Description: "new queue"},
 		{Key: "ctrl+d", Description: "delete"},
 	}
+
+	if v.shovelEnabled {
+		keybinds = append(keybinds,
+			Keybind{Key: "ctrl+t", Description: "move messages"},
+		)
+	}
+
+	return keybinds
 }

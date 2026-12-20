@@ -92,3 +92,11 @@ func (FakeLoader) LoadPolicies(ctx context.Context) ([][]string, error) {
 		{"/", "other-test", "pat", "quorum_queues", "0"},
 	}, nil
 }
+
+func (FakeLoader) ShovelEnabled(ctx context.Context) (bool, error) {
+	return true, nil
+}
+
+func (FakeLoader) MoveMessages(ctx context.Context, vhost string, sourceQueue string, destinationQueue string) error {
+	return nil
+}

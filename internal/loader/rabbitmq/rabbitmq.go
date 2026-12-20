@@ -355,3 +355,59 @@ func (l *Loader) LoadPolicies(ctx context.Context) ([][]string, error) {
 
 	return rows, nil
 }
+
+func (l *Loader) ShovelEnabled(ctx context.Context) (bool, error) {
+	nodes, err := l.client.ListNodes()
+	if err != nil {
+		return false, err
+	}
+
+	required := map[string]bool{
+		"rabbitmq_shovel":            false,
+		"rabbitmq_shovel_management": false,
+	}
+
+	for _, node := range nodes {
+		for _, plugin := range node.ErlangApps {
+			if _, exists := required[plugin.Name]; exists {
+				required[plugin.Name] = true
+			}
+		}
+	}
+
+	return required["rabbitmq_shovel"] && required["rabbitmq_shovel_management"], nil
+}
+
+func (l *Loader) MoveMessages(ctx context.Context, vhost string, sourceQueue string, destinationQueue string) error {
+	if sourceQueue == destinationQueue {
+		return fmt.Errorf("source and destination queues must be different")
+	}
+
+	shovelName := fmt.Sprintf(
+		"hutch-move-%s-%s",
+		sourceQueue,
+		destinationQueue,
+	)
+
+	definition := rabbithole.ShovelDefinition{
+		SourceURI:           rabbithole.URISet{"amqp:///%2F"},
+		SourceProtocol:      "amqp091",
+		SourceQueue:         sourceQueue,
+		SourcePrefetchCount: 1000,
+		SourceDeleteAfter:   rabbithole.DeleteAfter("queue-length"),
+
+		DestinationURI:               rabbithole.URISet{"amqp:///%2F"},
+		DestinationProtocol:          "amqp091",
+		DestinationQueue:             destinationQueue,
+		DestinationAddForwardHeaders: false,
+
+		AckMode: "on-confirm",
+	}
+
+	_, err := l.client.DeclareShovel(vhost, shovelName, definition)
+	if err != nil {
+		return fmt.Errorf("declare shovel: %w", err)
+	}
+
+	return nil
+}

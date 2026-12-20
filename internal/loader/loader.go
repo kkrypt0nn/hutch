@@ -23,4 +23,8 @@ type Loader interface {
 	LoadFeatureFlags(ctx context.Context) ([][]string, error)
 	LoadDeprecatedFeatures(ctx context.Context) ([][]string, error)
 	LoadPolicies(ctx context.Context) ([][]string, error)
+
+	// Shovel Plugin
+	ShovelEnabled(ctx context.Context) (bool, error)
+	MoveMessages(ctx context.Context, vhost string, sourceQueue string, destinationQueue string) error
 }
