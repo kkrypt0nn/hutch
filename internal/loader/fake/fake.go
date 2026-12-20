@@ -16,6 +16,10 @@ func (FakeLoader) RabbitMqClient() *rabbithole.Client {
 	return nil
 }
 
+func (FakeLoader) CheckAuthentication(ctx context.Context) error {
+	return nil
+}
+
 func (FakeLoader) LoadNodes(ctx context.Context) ([][]string, error) {
 	return [][]string{
 		{"rabbit@node-1", "1024 / 2829", "1248 / 7262", "2.1 GiB", "120 GiB", "3d 12h", "8"},

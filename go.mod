@@ -6,6 +6,7 @@ require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/gdamore/tcell/v3 v3.6.0
 	github.com/michaelklishin/rabbit-hole/v3 v3.6.0
+	go.yaml.in/yaml/v2 v2.4.2
 )
 
 replace github.com/michaelklishin/rabbit-hole/v3 => ./third_party/rabbit-hole

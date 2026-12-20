@@ -15,20 +15,36 @@ func main() {
 	loadFake := len(os.Args) >= 2 && os.Args[1] == "fake"
 
 	var (
-		loader loader.Loader
-		err    error
+		loader        loader.Loader
+		cfg           *config.Config
+		activeCluster string
+		err           error
 	)
+
 	if loadFake {
 		loader, err = fake.New()
 	} else {
-		cfg := config.Load()
-		loader, err = rabbitmq.New(cfg.RabbitMQURL, cfg.RabbitMQUsername, cfg.RabbitMQPassword)
+		if err := config.CreateDefault(); err != nil {
+			log.Fatal(err)
+		}
+
+		cfg, err = config.Load()
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		var cluster *config.Cluster
+		cluster, err = cfg.GetCluster("")
+		if err == nil {
+			activeCluster = cluster.Name
+			loader, err = rabbitmq.New(cluster.URL, cluster.Username, cluster.Password)
+		}
 	}
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	app := ui.NewUI(loader)
+	app := ui.NewUI(loader, cfg, activeCluster)
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}

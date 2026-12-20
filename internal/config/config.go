@@ -1,24 +1,112 @@
 package config
 
-import "os"
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"go.yaml.in/yaml/v2"
+)
 
 type Config struct {
-	RabbitMQURL      string
-	RabbitMQUsername string
-	RabbitMQPassword string
+	Default  string    `yaml:"default"`
+	Clusters []Cluster `yaml:"clusters"`
 }
 
-func Load() Config {
-	return Config{
-		RabbitMQURL:      getEnv("HUTCH_RABBITMQ_URL", "http://localhost:15672"),
-		RabbitMQUsername: getEnv("HUTCH_RABBITMQ_USERNAME", "guest"),
-		RabbitMQPassword: getEnv("HUTCH_RABBITMQ_PASSWORD", "guest"),
-	}
+type Cluster struct {
+	Name        string `yaml:"name"`
+	URL         string `yaml:"url"`
+	Username    string `yaml:"username"`
+	Password    string `yaml:"password,omitempty"`
+	PasswordEnv string `yaml:"password_env,omitempty"`
 }
 
-func getEnv(key, fallback string) string {
-	if value := os.Getenv(key); value != "" {
-		return value
+func (c *Cluster) ResolvePassword() error {
+	if c.PasswordEnv != "" {
+		password, ok := os.LookupEnv(c.PasswordEnv)
+		if !ok {
+			return fmt.Errorf(
+				"environment variable %q is not set",
+				c.PasswordEnv,
+			)
+		}
+		c.Password = password
 	}
-	return fallback
+	return nil
+}
+
+func CreateDefault() error {
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		return err
+	}
+
+	dir := filepath.Join(configDir, "hutch")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+
+	path := filepath.Join(dir, "config.yaml")
+	if _, err := os.Stat(path); err == nil {
+		return nil
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+
+	defaultConfig := Config{
+		Default: "local",
+		Clusters: []Cluster{
+			{
+				Name:        "local",
+				URL:         "http://localhost:15672",
+				Username:    "guest",
+				PasswordEnv: "HUTCH_LOCAL_PASSWORD",
+			},
+		},
+	}
+
+	data, err := yaml.Marshal(defaultConfig)
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(path, data, 0600)
+}
+
+func Load() (*Config, error) {
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		return nil, err
+	}
+
+	path := filepath.Join(configDir, "hutch", "config.yaml")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read config: %w", err)
+	}
+
+	var cfg Config
+	if err := yaml.Unmarshal(data, &cfg); err != nil {
+		return nil, fmt.Errorf("parse config: %w", err)
+	}
+
+	return &cfg, nil
+}
+
+func (c *Config) GetCluster(name string) (*Cluster, error) {
+	if name == "" {
+		name = c.Default
+	}
+
+	for i := range c.Clusters {
+		if c.Clusters[i].Name == name {
+			cluster := c.Clusters[i]
+			if err := cluster.ResolvePassword(); err != nil {
+				return nil, err
+			}
+			return &cluster, nil
+		}
+	}
+
+	return nil, fmt.Errorf("cluster %q not found", name)
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/dustin/go-humanize"
 	"github.com/kkrypt0nn/hutch/internal/helpers"
@@ -25,6 +26,12 @@ func New(url, username, password string) (*Loader, error) {
 
 func (l *Loader) RabbitMqClient() *rabbithole.Client {
 	return l.client
+}
+
+func (l *Loader) CheckAuthentication(ctx context.Context) error {
+	l.client.SetTimeout(5 * time.Second)
+	_, err := l.client.ListNodes()
+	return err
 }
 
 func (l *Loader) LoadNodes(ctx context.Context) ([][]string, error) {

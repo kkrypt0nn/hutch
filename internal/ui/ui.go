@@ -8,12 +8,17 @@ import (
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
+	"github.com/kkrypt0nn/hutch/internal/config"
 	"github.com/kkrypt0nn/hutch/internal/loader"
+	"github.com/kkrypt0nn/hutch/internal/loader/rabbitmq"
 	"github.com/kkrypt0nn/hutch/internal/ui/components"
 	"github.com/kkrypt0nn/hutch/internal/ui/views"
 )
 
 type UI struct {
+	config        *config.Config
+	activeCluster string
+
 	ctx    context.Context
 	cancel context.CancelFunc
 
@@ -32,13 +37,15 @@ type loadResult struct {
 	err  error
 }
 
-func NewUI(loader loader.Loader) *UI {
+func NewUI(client loader.Loader, cfg *config.Config, activeCluster string) *UI {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &UI{
-		ctx:         ctx,
-		cancel:      cancel,
-		loader:      loader,
-		currentView: views.NewNodes(),
+		config:        cfg,
+		activeCluster: activeCluster,
+		ctx:           ctx,
+		cancel:        cancel,
+		loader:        client,
+		currentView:   views.NewNodes(),
 	}
 }
 
@@ -98,6 +105,15 @@ func (ui *UI) Run() error {
 				if err != nil {
 					ui.message = fmt.Sprintf("error: %v", err)
 				}
+
+				if clusters, ok := ui.currentView.(*views.Clusters); ok {
+					if selected := clusters.TakeSelectedCluster(); selected != "" {
+						if err := ui.switchCluster(selected); err != nil {
+							ui.message = fmt.Sprintf("error: %v", err)
+						}
+					}
+				}
+
 				if handled {
 					break
 				}
@@ -125,6 +141,26 @@ func (ui *UI) Run() error {
 	}
 }
 
+func (ui *UI) switchCluster(name string) error {
+	cluster, err := ui.config.GetCluster(name)
+	if err != nil {
+		return err
+	}
+
+	client, err := rabbitmq.New(cluster.URL, cluster.Username, cluster.Password)
+	if err != nil {
+		return err
+	}
+
+	ui.loader = client
+	ui.activeCluster = name
+
+	ui.currentView = views.NewNodes()
+	ui.loadView()
+
+	return nil
+}
+
 func (ui *UI) handleCommandInput(ev *tcell.EventKey) {
 	switch ev.Key() {
 	case tcell.KeyEscape:
@@ -149,6 +185,9 @@ func (ui *UI) executeCommand() {
 		ui.loadView()
 	case "connections", "conn":
 		ui.currentView = views.NewConnections()
+		ui.loadView()
+	case "clusters", "cluster":
+		ui.currentView = views.NewClusters(ui.config, ui.activeCluster)
 		ui.loadView()
 	case "deprecated", "deprecatedfeatures", "d":
 		ui.currentView = views.NewDeprecatedFeatures()
@@ -238,8 +277,8 @@ func (ui *UI) draw() {
 }
 
 func (ui *UI) headerHeight() int {
-	keybinds := ui.currentView.Keybinds()
-	return max(3, (len(keybinds)+2)/3+2)
+	keybindRows := (len(ui.currentView.Keybinds()) + 2) / 3
+	return max(3, keybindRows+2)
 }
 
 func (ui *UI) drawHeader() {
@@ -253,9 +292,11 @@ func (ui *UI) drawHeader() {
 func (ui *UI) drawTitle() {
 	style := tcell.StyleDefault.Foreground(color.Orange).Bold(true)
 	subtitleStyle := tcell.StyleDefault.Foreground(color.Gray)
+	clusterStyle := tcell.StyleDefault.Foreground(color.Green).Bold(true)
 
 	components.DrawText(ui.screen, 1, 0, "hutch v0.1.0-dev", style)
-	components.DrawText(ui.screen, 1, 1, "refresh interval: 5s", subtitleStyle)
+	components.DrawText(ui.screen, 1, 1, fmt.Sprintf("● %s", ui.activeCluster), clusterStyle)
+	components.DrawText(ui.screen, 4+len([]rune(ui.activeCluster)), 1, "(refresh: 5s)", subtitleStyle)
 }
 
 func (ui *UI) drawKeybinds(width int) {

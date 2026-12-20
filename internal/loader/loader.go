@@ -11,6 +11,7 @@ type Loader interface {
 	RabbitMqClient() *rabbithole.Client
 
 	// Base
+	CheckAuthentication(ctx context.Context) error
 	LoadNodes(ctx context.Context) ([][]string, error)
 	LoadConnections(ctx context.Context) ([][]string, []string, error)
 	LoadChannels(ctx context.Context) ([][]string, error)
