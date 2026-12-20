@@ -11,11 +11,19 @@ import (
 	rabbithole "github.com/michaelklishin/rabbit-hole/v3"
 )
 
+type QueuePendingAction int
+
+const (
+	ActionDelete QueuePendingAction = iota
+	ActionPurge
+)
+
 type Queues struct {
 	panel   *components.Panel
 	message string
 
 	shovelEnabled bool
+	pendingAction QueuePendingAction
 
 	confirmPopup *components.ConfirmPopup
 	inputPopup   *components.InputPopup
@@ -100,7 +108,12 @@ func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader load
 		if closed {
 			v.confirmPopup = nil
 			if confirmed {
-				return true, v.deleteSelectedQueues(ctx, loader)
+				switch v.pendingAction {
+				case ActionDelete:
+					return true, v.deleteSelectedQueues(ctx, loader)
+				case ActionPurge:
+					return true, v.purgeSelectedQueues(ctx, loader)
+				}
 			}
 		}
 		return true, nil
@@ -153,13 +166,19 @@ func (v *Queues) HandleKey(ctx context.Context, key *tcell.EventKey, loader load
 	}
 
 	if key.Key() == tcell.KeyCtrlD {
-		rows := v.panel.GetSelectedRows()
-		if len(rows) == 0 {
-			rows = [][]string{v.panel.FocusedRow()}
-		}
+		v.pendingAction = ActionDelete
 		v.confirmPopup = components.NewConfirmPopup(
 			"delete queues",
 			"Are you sure you want to delete the selected queues?",
+		)
+		return true, nil
+	}
+
+	if key.Key() == tcell.KeyCtrlP {
+		v.pendingAction = ActionPurge
+		v.confirmPopup = components.NewConfirmPopup(
+			"purge queues",
+			"Are you sure you want to purge the selected queues?",
 		)
 		return true, nil
 	}
@@ -204,9 +223,26 @@ func (v *Queues) deleteSelectedQueues(ctx context.Context, loader loader.Loader)
 	return v.Load(ctx, loader)
 }
 
+func (v *Queues) purgeSelectedQueues(ctx context.Context, loader loader.Loader) error {
+	rows := v.panel.GetSelectedRows()
+	if len(rows) == 0 {
+		rows = [][]string{v.panel.FocusedRow()}
+	}
+
+	for _, row := range rows {
+		if _, err := loader.RabbitMqClient().PurgeQueue(row[0], row[1]); err != nil {
+			return err
+		}
+	}
+	v.panel.ClearSelectedRows()
+
+	return v.Load(ctx, loader)
+}
+
 func (v *Queues) Keybinds() []Keybind {
 	keybinds := []Keybind{
 		{Key: "ctrl+n", Description: "new queue"},
+		{Key: "ctrl+p", Description: "purge queue"},
 		{Key: "ctrl+d", Description: "delete"},
 	}
 
