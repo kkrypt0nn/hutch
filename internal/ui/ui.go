@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
@@ -19,6 +20,7 @@ type UI struct {
 	screen      tcell.Screen
 	loader      loader.Loader
 	currentView views.View
+	loading     bool
 
 	message       string
 	inCommandMode bool
@@ -60,10 +62,16 @@ func (ui *UI) Run() error {
 	ui.loadView()
 	ui.draw()
 
+	ticker := time.NewTicker(5 * time.Second)
+	defer ticker.Stop()
+
 	for {
 		select {
 		case <-ui.ctx.Done():
 			return nil
+
+		case <-ticker.C:
+			ui.loadView()
 
 		case event := <-screen.EventQ():
 			switch ev := event.(type) {
@@ -174,6 +182,11 @@ func (ui *UI) executeCommand() {
 }
 
 func (ui *UI) loadView() {
+	if ui.loading {
+		return
+	}
+
+	ui.loading = true
 	ui.message = fmt.Sprintf("Loading %s...", ui.currentView.Title())
 	view := ui.currentView
 
@@ -191,6 +204,8 @@ func (ui *UI) loadView() {
 }
 
 func (ui *UI) handleLoadResult(result loadResult) {
+	ui.loading = false
+
 	if result.err != nil {
 		ui.message = fmt.Sprintf("error: %v", result.err)
 		return
@@ -224,7 +239,7 @@ func (ui *UI) draw() {
 
 func (ui *UI) headerHeight() int {
 	keybinds := ui.currentView.Keybinds()
-	return max(2, (len(keybinds)+2)/3+1)
+	return max(3, (len(keybinds)+2)/3+2)
 }
 
 func (ui *UI) drawHeader() {
@@ -237,7 +252,10 @@ func (ui *UI) drawHeader() {
 
 func (ui *UI) drawTitle() {
 	style := tcell.StyleDefault.Foreground(color.Orange).Bold(true)
+	subtitleStyle := tcell.StyleDefault.Foreground(color.Gray)
+
 	components.DrawText(ui.screen, 1, 0, "hutch v0.1.0-dev", style)
+	components.DrawText(ui.screen, 1, 1, "refresh interval: 5s", subtitleStyle)
 }
 
 func (ui *UI) drawKeybinds(width int) {
