@@ -17,21 +17,22 @@ type Cluster struct {
 	Name        string `yaml:"name"`
 	URL         string `yaml:"url"`
 	Username    string `yaml:"username"`
+	UsernameEnv string `yaml:"username_env,omitempty"`
 	Password    string `yaml:"password,omitempty"`
 	PasswordEnv string `yaml:"password_env,omitempty"`
 }
 
-func (c *Cluster) ResolvePassword() error {
-	if c.PasswordEnv != "" {
-		password, ok := os.LookupEnv(c.PasswordEnv)
-		if !ok {
-			return fmt.Errorf(
-				"environment variable %q is not set",
-				c.PasswordEnv,
-			)
-		}
-		c.Password = password
+func ResolveEnv(env string, dest *string) error {
+	if env == "" {
+		return nil
 	}
+
+	value, ok := os.LookupEnv(env)
+	if !ok {
+		return fmt.Errorf("environment variable %q is not set", env)
+	}
+
+	*dest = value
 	return nil
 }
 
@@ -101,7 +102,10 @@ func (c *Config) GetCluster(name string) (*Cluster, error) {
 	for i := range c.Clusters {
 		if c.Clusters[i].Name == name {
 			cluster := c.Clusters[i]
-			if err := cluster.ResolvePassword(); err != nil {
+			if err := ResolveEnv(cluster.UsernameEnv, &cluster.Username); err != nil {
+				return nil, err
+			}
+			if err := ResolveEnv(cluster.PasswordEnv, &cluster.Password); err != nil {
 				return nil, err
 			}
 			return &cluster, nil
