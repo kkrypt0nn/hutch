@@ -18,6 +18,7 @@ import (
 type UI struct {
 	config        *config.Config
 	activeCluster string
+	connected     bool
 
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -33,8 +34,9 @@ type UI struct {
 }
 
 type loadResult struct {
-	view views.View
-	err  error
+	view            views.View
+	err             error
+	checkConnection bool
 }
 
 func NewUI(client loader.Loader, cfg *config.Config, activeCluster string) *UI {
@@ -154,6 +156,7 @@ func (ui *UI) switchCluster(name string) error {
 
 	ui.loader = client
 	ui.activeCluster = name
+	ui.connected = false
 
 	ui.currentView = views.NewNodes()
 	ui.loadView()
@@ -229,14 +232,17 @@ func (ui *UI) loadView() {
 	ui.message = fmt.Sprintf("Loading %s...", ui.currentView.Title())
 	view := ui.currentView
 
+	_, isClustersView := view.(*views.Clusters)
+
 	go func() {
 		err := view.Load(ui.ctx, ui.loader)
 		select {
 		case <-ui.ctx.Done():
 			return
 		case ui.screen.EventQ() <- tcell.NewEventInterrupt(loadResult{
-			view: view,
-			err:  err,
+			view:            view,
+			err:             err,
+			checkConnection: !isClustersView,
 		}):
 		}
 	}()
@@ -246,10 +252,16 @@ func (ui *UI) handleLoadResult(result loadResult) {
 	ui.loading = false
 
 	if result.err != nil {
+		if result.checkConnection {
+			ui.connected = false
+		}
 		ui.message = fmt.Sprintf("error: %v", result.err)
 		return
 	}
 
+	if result.checkConnection {
+		ui.connected = true
+	}
 	ui.message = ""
 }
 
@@ -292,7 +304,11 @@ func (ui *UI) drawHeader() {
 func (ui *UI) drawTitle() {
 	style := tcell.StyleDefault.Foreground(color.Orange).Bold(true)
 	subtitleStyle := tcell.StyleDefault.Foreground(color.Gray)
-	clusterStyle := tcell.StyleDefault.Foreground(color.Green).Bold(true)
+	clusterColor := color.Red
+	if ui.connected {
+		clusterColor = color.Green
+	}
+	clusterStyle := tcell.StyleDefault.Foreground(clusterColor).Bold(true)
 
 	components.DrawText(ui.screen, 1, 0, "hutch v0.1.0-dev", style)
 	components.DrawText(ui.screen, 1, 1, fmt.Sprintf("● %s", ui.activeCluster), clusterStyle)

@@ -1,8 +1,8 @@
 package main
 
 import (
+	"flag"
 	"log"
-	"os"
 
 	"github.com/kkrypt0nn/hutch/internal/config"
 	"github.com/kkrypt0nn/hutch/internal/loader"
@@ -12,7 +12,9 @@ import (
 )
 
 func main() {
-	loadFake := len(os.Args) >= 2 && os.Args[1] == "fake"
+	clusterName := flag.String("cluster", "", "Cluster to connect to")
+	loadFake := flag.Bool("fake", false, "Use fake data")
+	flag.Parse()
 
 	var (
 		loader        loader.Loader
@@ -21,7 +23,7 @@ func main() {
 		err           error
 	)
 
-	if loadFake {
+	if *loadFake {
 		loader, err = fake.New()
 	} else {
 		if err := config.CreateDefault(); err != nil {
@@ -34,7 +36,7 @@ func main() {
 		}
 
 		var cluster *config.Cluster
-		cluster, err = cfg.GetCluster("")
+		cluster, err = cfg.GetCluster(*clusterName)
 		if err == nil {
 			activeCluster = cluster.Name
 			loader, err = rabbitmq.New(cluster.URL, cluster.Username, cluster.Password)
