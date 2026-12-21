@@ -6,7 +6,7 @@ require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/gdamore/tcell/v3 v3.6.0
 	github.com/michaelklishin/rabbit-hole/v3 v3.6.0
-	go.yaml.in/yaml/v2 v2.4.2
+	go.yaml.in/yaml/v2 v2.4.5
 )
 
 replace github.com/michaelklishin/rabbit-hole/v3 => ./third_party/rabbit-hole
@@ -17,6 +17,6 @@ require (
 	github.com/gdamore/encoding v1.0.1 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	golang.org/x/sys v0.51.0 // indirect
-	golang.org/x/term v0.47.0 // indirect
+	golang.org/x/term v0.49.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )
