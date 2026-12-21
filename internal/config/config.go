@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"go.yaml.in/yaml/v2"
+	"sigs.k8s.io/yaml"
 )
 
 type Config struct {
@@ -17,9 +17,9 @@ type Cluster struct {
 	Name        string `yaml:"name"`
 	URL         string `yaml:"url"`
 	Username    string `yaml:"username"`
-	UsernameEnv string `yaml:"username_env,omitempty"`
+	UsernameEnv string `yaml:"usernameEnv,omitempty"`
 	Password    string `yaml:"password,omitempty"`
-	PasswordEnv string `yaml:"password_env,omitempty"`
+	PasswordEnv string `yaml:"passwordEnv,omitempty"`
 }
 
 func ResolveEnv(env string, dest *string) error {
