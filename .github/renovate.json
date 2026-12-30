@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":gitSignOff",
+    "group:allNonMajor"
+  ],
+  "assignees": ["kkrypt0nn"],
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Renovate Dashboard 🤖"
+  },
+  "minimumReleaseAge": "7 days",
+  "rangeStrategy": "pin",
+  "rebaseWhen": "conflicted",
+  "schedule": ["on friday and saturday"],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "addLabels": ["kind/security"]
+  }
+}

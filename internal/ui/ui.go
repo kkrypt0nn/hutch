@@ -8,6 +8,7 @@ import (
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
+	"github.com/kkrypt0nn/hutch/internal/buildinfo"
 	"github.com/kkrypt0nn/hutch/internal/config"
 	"github.com/kkrypt0nn/hutch/internal/loader"
 	"github.com/kkrypt0nn/hutch/internal/loader/rabbitmq"
@@ -324,7 +325,7 @@ func (ui *UI) drawTitle() {
 	}
 	clusterStyle := tcell.StyleDefault.Foreground(clusterColor).Bold(true)
 
-	components.DrawText(ui.screen, 1, 0, "hutch v0.1.0-dev", style)
+	components.DrawText(ui.screen, 1, 0, fmt.Sprintf("%s %s", buildinfo.ApplicationName, buildinfo.Version), style)
 	components.DrawText(ui.screen, 1, 1, fmt.Sprintf("● %s", ui.activeCluster), clusterStyle)
 	components.DrawText(ui.screen, 4+len([]rune(ui.activeCluster)), 1, "(refresh: 5s)", subtitleStyle)
 }

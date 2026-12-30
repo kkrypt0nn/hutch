@@ -2,8 +2,10 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"log"
 
+	"github.com/kkrypt0nn/hutch/internal/buildinfo"
 	"github.com/kkrypt0nn/hutch/internal/config"
 	"github.com/kkrypt0nn/hutch/internal/loader"
 	"github.com/kkrypt0nn/hutch/internal/loader/fake"
@@ -13,8 +15,19 @@ import (
 
 func main() {
 	clusterName := flag.String("cluster", "", "Cluster to connect to")
+	showVersion := flag.Bool("version", false, "Show version information")
 	loadFake := flag.Bool("fake", false, "Use fake data")
 	flag.Parse()
+
+	if *showVersion {
+		fmt.Printf("%s %s\n", buildinfo.ApplicationName, buildinfo.Version)
+		fmt.Printf("  commit:    %s\n", buildinfo.GitCommit)
+		fmt.Printf("  built:     %s\n", buildinfo.BuildDate)
+		fmt.Printf("  go:        %s\n", buildinfo.GoVersion)
+		fmt.Printf("  compiler:  %s\n", buildinfo.Compiler)
+		fmt.Printf("  platform:  %s\n", buildinfo.Platform)
+		return
+	}
 
 	var (
 		loader        loader.Loader
