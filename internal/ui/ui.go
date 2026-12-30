@@ -407,5 +407,5 @@ func (ui *UI) drawCommandRectangle() {
 	ui.screen.SetContent(0, y+1, '│', nil, borderStyle)
 	ui.screen.SetContent(width-1, y+1, '│', nil, borderStyle)
 
-	components.DrawText(ui.screen, 2, y+1, fmt.Sprintf("> %s█", ui.command), textStyle)
+	components.DrawText(ui.screen, 2, y+1, fmt.Sprintf("🐇  > %s█", ui.command), textStyle)
 }
