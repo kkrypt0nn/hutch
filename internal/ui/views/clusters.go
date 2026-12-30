@@ -131,7 +131,7 @@ func (v *Clusters) TakeSelectedCluster() string {
 
 func (v *Clusters) Keybinds() []Keybind {
 	return []Keybind{
-		{Key: "enter", Description: "use cluster"},
+		{Key: "<enter>", Description: "use cluster"},
 	}
 }
 

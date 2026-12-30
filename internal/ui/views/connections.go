@@ -138,6 +138,6 @@ func (v *Connections) forceDisconnect(ctx context.Context, loader loader.Loader)
 
 func (v *Connections) Keybinds() []Keybind {
 	return []Keybind{
-		{Key: "ctrl+d", Description: "force disconnect"},
+		{Key: "<ctrl+d>", Description: "force disconnect"},
 	}
 }

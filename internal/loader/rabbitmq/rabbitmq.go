@@ -242,6 +242,25 @@ func (l *Loader) LoadUsers(ctx context.Context) ([][]string, error) {
 	return rows, nil
 }
 
+func (l *Loader) LoadPermissions(ctx context.Context, username string) ([][]string, error) {
+	permissions, err := l.client.ListPermissionsOf(username)
+	if err != nil {
+		return nil, err
+	}
+
+	rows := make([][]string, 0, len(permissions))
+	for _, permission := range permissions {
+		rows = append(rows, []string{
+			permission.Vhost,
+			permission.Configure,
+			permission.Write,
+			permission.Read,
+		})
+	}
+
+	return rows, nil
+}
+
 func (l *Loader) LoadVhosts(ctx context.Context) ([][]string, error) {
 	vhosts, err := l.client.ListVhosts()
 	if err != nil {

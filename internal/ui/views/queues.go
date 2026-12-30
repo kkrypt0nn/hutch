@@ -256,7 +256,7 @@ func (v *Queues) Keybinds() []Keybind {
 
 	if v.shovelEnabled {
 		keybinds = append(keybinds,
-			Keybind{Key: "ctrl+t", Description: "move messages"},
+			Keybind{Key: "<ctrl+t>", Description: "move messages"},
 		)
 	}
 

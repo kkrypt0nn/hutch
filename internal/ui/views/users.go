@@ -156,6 +156,10 @@ func (v *Users) HandleKey(ctx context.Context, key *tcell.EventKey, loader loade
 	return false, nil
 }
 
+func (v *Users) SelectedUsername() string {
+	return v.panel.FocusedRow()[0]
+}
+
 func (v *Users) deleteSelectedUsers(ctx context.Context, loader loader.Loader) error {
 	rows := v.panel.GetSelectedRows()
 	if len(rows) == 0 {
@@ -174,7 +178,8 @@ func (v *Users) deleteSelectedUsers(ctx context.Context, loader loader.Loader) e
 
 func (v *Users) Keybinds() []Keybind {
 	return []Keybind{
-		{Key: "ctrl+n", Description: "new user"},
-		{Key: "ctrl+d", Description: "delete"},
+		{Key: "<ctrl+n>", Description: "new user"},
+		{Key: "<enter>", Description: "view permissions"},
+		{Key: "<ctrl+d>", Description: "delete"},
 	}
 }

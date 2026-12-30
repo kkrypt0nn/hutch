@@ -68,6 +68,22 @@ func (FakeLoader) LoadUsers(ctx context.Context) ([][]string, error) {
 	}, nil
 }
 
+func (FakeLoader) LoadPermissions(ctx context.Context, username string) ([][]string, error) {
+	switch username {
+	case "admin":
+		return [][]string{
+			{"/", ".*", ".*", ".*"},
+			{"test-vhost", ".*", ".*", ".*"},
+		}, nil
+	case "guest":
+		return [][]string{
+			{"/", "^test_.*", ".*", "^test_.*"},
+		}, nil
+	default:
+		return [][]string{}, nil
+	}
+}
+
 func (FakeLoader) LoadVhosts(ctx context.Context) ([][]string, error) {
 	return [][]string{
 		{"/", "admin", "running", "150", "0", "150", "0 B/s", "0 B/s", "0.00/s", "0.00/s"},

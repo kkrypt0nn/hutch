@@ -25,6 +25,7 @@ type UI struct {
 
 	screen      tcell.Screen
 	loader      loader.Loader
+	viewStack   []views.View
 	currentView views.View
 	loading     bool
 
@@ -121,12 +122,16 @@ func (ui *UI) Run() error {
 				}
 
 				switch ev.Key() {
+				case tcell.KeyEscape:
+					if len(ui.viewStack) > 0 {
+						ui.currentView = ui.viewStack[len(ui.viewStack)-1]
+						ui.viewStack = ui.viewStack[:len(ui.viewStack)-1]
+						ui.loadView()
+					}
 				case tcell.KeyUp:
 					ui.currentView.Panel().Move(-1)
 				case tcell.KeyDown:
 					ui.currentView.Panel().Move(1)
-				case tcell.KeyEnter:
-					ui.message = ui.currentView.Panel().FocusedRow()[0]
 				case tcell.KeyRune:
 					switch ev.Str() {
 					case " ":
@@ -134,6 +139,15 @@ func (ui *UI) Run() error {
 					case ":":
 						ui.inCommandMode = true
 						ui.command = ""
+					}
+				case tcell.KeyEnter:
+					if users, ok := ui.currentView.(*views.Users); ok {
+						username := users.SelectedUsername()
+						if username != "" {
+							ui.viewStack = append(ui.viewStack, ui.currentView)
+							ui.currentView = views.NewUserPermissions(username)
+							ui.loadView()
+						}
 					}
 				}
 			}

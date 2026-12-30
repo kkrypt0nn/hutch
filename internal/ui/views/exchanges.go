@@ -116,6 +116,6 @@ func (v *Exchanges) deleteSelectedExchanges(ctx context.Context, loader loader.L
 
 func (v *Exchanges) Keybinds() []Keybind {
 	return []Keybind{
-		{Key: "ctrl+d", Description: "delete"},
+		{Key: "<ctrl+d>", Description: "delete"},
 	}
 }
