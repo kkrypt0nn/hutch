@@ -12,8 +12,7 @@ import (
 )
 
 type Channels struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 }
 
 func NewChannels() *Channels {

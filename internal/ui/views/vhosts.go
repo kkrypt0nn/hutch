@@ -12,8 +12,7 @@ import (
 )
 
 type Vhosts struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 }
 
 func NewVhosts() *Vhosts {

@@ -12,8 +12,7 @@ import (
 )
 
 type Connections struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 
 	connectionNames []string
 
@@ -106,10 +105,6 @@ func (v *Connections) HandleKey(ctx context.Context, key *tcell.EventKey, loader
 	}
 
 	if key.Key() == tcell.KeyCtrlD {
-		rows := v.panel.GetSelectedRows()
-		if len(rows) == 0 {
-			rows = [][]string{v.panel.FocusedRow()}
-		}
 		v.confirmPopup = components.NewConfirmPopup(
 			"force disconnect connections",
 			"Are you sure you want to force disconnect the selected connections?",

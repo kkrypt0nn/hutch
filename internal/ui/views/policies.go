@@ -10,8 +10,7 @@ import (
 )
 
 type Policies struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 }
 
 func NewPolicies() *Policies {

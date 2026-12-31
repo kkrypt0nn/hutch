@@ -20,8 +20,7 @@ const (
 )
 
 type Queues struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 
 	shovelEnabled bool
 	pendingAction QueuePendingAction

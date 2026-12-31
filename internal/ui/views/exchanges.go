@@ -10,8 +10,7 @@ import (
 )
 
 type Exchanges struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 
 	confirmPopup *components.ConfirmPopup
 }
@@ -84,10 +83,6 @@ func (v *Exchanges) HandleKey(ctx context.Context, key *tcell.EventKey, loader l
 	}
 
 	if key.Key() == tcell.KeyCtrlD {
-		rows := v.panel.GetSelectedRows()
-		if len(rows) == 0 {
-			rows = [][]string{v.panel.FocusedRow()}
-		}
 		v.confirmPopup = components.NewConfirmPopup(
 			"delete exchanges",
 			"Are you sure you want to delete the selected exchanges?",

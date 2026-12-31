@@ -11,8 +11,7 @@ import (
 )
 
 type FeatureFlags struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 }
 
 func NewFeatureFlags() *FeatureFlags {
@@ -27,9 +26,10 @@ func NewFeatureFlags() *FeatureFlags {
 
 	v.panel.SetCellStyle(func(row, col int, value string) tcell.Style {
 		if col == 2 {
-			if value == "✓" {
+			switch value {
+			case "✓":
 				return tcell.StyleDefault.Foreground(color.Green)
-			} else if value == "𐄂" {
+			case "𐄂":
 				return tcell.StyleDefault.Foreground(color.Red)
 			}
 		}

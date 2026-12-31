@@ -10,8 +10,7 @@ import (
 )
 
 type Nodes struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 }
 
 func NewNodes() *Nodes {

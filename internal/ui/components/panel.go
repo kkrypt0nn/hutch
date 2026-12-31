@@ -233,7 +233,7 @@ func (p *Panel) Draw(screen tcell.Screen, active bool) {
 			}
 
 			cellStyle := rowStyle
-			if p.CellStyle != nil && !(active && rowIndex == p.focusedRow) {
+			if p.CellStyle != nil && (!active || rowIndex != p.focusedRow) {
 				cellStyle = rowStyle.Foreground(p.CellStyle(rowIndex, colIndex, value).GetForeground())
 			}
 			drawClipped(screen, x+1, y, value, width-2, cellStyle)

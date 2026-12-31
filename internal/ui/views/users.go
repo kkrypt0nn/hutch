@@ -12,8 +12,7 @@ import (
 )
 
 type Users struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 
 	confirmPopup *components.ConfirmPopup
 	inputPopup   *components.InputPopup
@@ -31,9 +30,10 @@ func NewUsers() *Users {
 
 	v.panel.SetCellStyle(func(row, col int, value string) tcell.Style {
 		if col == 3 {
-			if value == "✓" {
+			switch value {
+			case "✓":
 				return tcell.StyleDefault.Foreground(color.Green)
-			} else if value == "𐄂" {
+			case "𐄂":
 				return tcell.StyleDefault.Foreground(color.Red)
 			}
 		}
@@ -130,10 +130,6 @@ func (v *Users) HandleKey(ctx context.Context, key *tcell.EventKey, loader loade
 	}
 
 	if key.Key() == tcell.KeyCtrlD {
-		rows := v.panel.GetSelectedRows()
-		if len(rows) == 0 {
-			rows = [][]string{v.panel.FocusedRow()}
-		}
 		v.confirmPopup = components.NewConfirmPopup(
 			"delete users",
 			"Are you sure you want to delete the selected users?",

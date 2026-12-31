@@ -10,8 +10,7 @@ import (
 )
 
 type DeprecatedFeatures struct {
-	panel   *components.Panel
-	message string
+	panel *components.Panel
 }
 
 func NewDeprecatedFeatures() *DeprecatedFeatures {

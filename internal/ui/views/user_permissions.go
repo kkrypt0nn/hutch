@@ -124,10 +124,6 @@ func (v *UserPermissions) HandleKey(ctx context.Context, key *tcell.EventKey, lo
 	}
 
 	if key.Key() == tcell.KeyCtrlD {
-		rows := v.panel.GetSelectedRows()
-		if len(rows) == 0 {
-			rows = [][]string{v.panel.FocusedRow()}
-		}
 		v.confirmPopup = components.NewConfirmPopup(
 			"clear permissions",
 			"Are you sure you want to clear the selected permissions?",
