@@ -1,10 +1,25 @@
 # Project specific auto-labeler
 
+area/meta:
+  - changed-files:
+      - any-glob-to-any-file:
+          - CODE_OF_CONDUCT.md
+          - CONTRIBUTING.md
+          - LICENSE.md
+          - TERMS_OF_USE.md
+
 area/docs:
   - changed-files:
       - any-glob-to-any-file:
           - README.md
+
 area/github:
   - changed-files:
       - any-glob-to-any-file:
           - .github/**/*
+
+area/dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - go.mod
+          - go.sum

@@ -5,6 +5,12 @@
 - name: "area/docs"
   color: "#70C4BE"
   description: "Affecting the documentation of the project"
+- name: "area/meta"
+  color: "#D4C5F9"
+  description: "Changes to meta files like LICENSE, CONTRIBUTING, TERMS_OF_USE, and CODE_OF_CONDUCT"
+- name: "area/dependencies"
+  color: "#BFD4DB"
+  description: "Changes to the dependencies"
 
 # Status
 - name: "status/done"
@@ -36,9 +42,6 @@
 - name: "kind/bug"
   color: "#d73a4a"
   description: "Something isn't working"
-- name: "kind/security"
-  color: "#B60205"
-  description: "Security vulnerability, hardening or security-related improvement"
 - name: "kind/duplicate"
   color: "#cfd3d7"
   description: "This issue or pull request already exists"
@@ -60,6 +63,9 @@
 - name: "kind/deprecation"
   color: "#ff9f43"
   description: "Feature or API is being deprecated"
+- name: "kind/security"
+  color: "#3145fe"
+  description: "Related to the security of the project"
 
 # Priority
 - name: "priority/critical"
